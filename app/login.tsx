@@ -1,33 +1,65 @@
 import React, { useState } from 'react';
-import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import { PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { LinkButton, PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
 import { useGradeStore } from '../store/useGradeStore';
 
 export default function LoginScreen() {
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  return <LoginForm key={notice ?? 'login'} notice={notice} />;
+}
+
+function LoginForm({ notice }: { notice?: string }) {
   const [teacherId, setTeacherId] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const teacherAccounts = useGradeStore((state) => state.teacherAccounts);
-  const setCurrentTeacher = useGradeStore((state) => state.setCurrentTeacher);
+  const [legacyPasswordRequired, setLegacyPasswordRequired] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const loginTeacher = useGradeStore((state) => state.loginTeacher);
   const hasHydrated = useGradeStore((state) => state.hasHydrated);
 
-  const continueLogin = () => {
+  const login = () => {
     const id = teacherId.trim();
-    if (!id) return;
     if (!hasHydrated) return;
-    const teacher = teacherAccounts.find((account) => account.id.toLowerCase() === id.toLowerCase());
-    if (!teacher) {
-      setNotFound(true);
+    if (!id || !password) {
+      setFeedback('Enter both your Teacher ID and Password.');
+      Alert.alert('Required information', 'Enter both your Teacher ID and Password.');
       return;
     }
-    setCurrentTeacher(teacher.id);
+
+    const result = loginTeacher(id, password);
+    if (result === 'not-found') {
+      setNotFound(true);
+      setLegacyPasswordRequired(false);
+      setFeedback('Teacher ID not found');
+      Alert.alert('Teacher ID not found');
+      return;
+    }
+    if (result === 'incorrect-password') {
+      setNotFound(false);
+      setLegacyPasswordRequired(false);
+      setFeedback('Incorrect password. Please try again.');
+      Alert.alert('Incorrect password. Please try again.');
+      return;
+    }
+    if (result === 'password-not-set') {
+      setNotFound(false);
+      setLegacyPasswordRequired(true);
+      setFeedback('');
+      return;
+    }
+
+    setNotFound(false);
+    setLegacyPasswordRequired(false);
+    setFeedback('');
     router.replace('/dashboard');
   };
 
   return (
     <PageFrame>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <PageHeader title="Welcome back" subtitle="Enter your teacher ID to continue." />
+        <PageHeader title="Teacher Login" subtitle="Enter your Teacher ID and Password to continue." />
         <Surface>
           <TextField
             label="Teacher ID"
@@ -35,31 +67,68 @@ export default function LoginScreen() {
             onChangeText={(value) => {
               setTeacherId(value);
               setNotFound(false);
+              setLegacyPasswordRequired(false);
+              setFeedback('');
             }}
             autoCapitalize="none"
             autoCorrect={false}
             placeholder="Your teacher ID"
+          />
+          <TextField
+            label="Password"
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              setNotFound(false);
+              setLegacyPasswordRequired(false);
+              setFeedback('');
+            }}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry={!showPassword}
+            placeholder="Your password"
             returnKeyType="go"
-            onSubmitEditing={continueLogin}
+            onSubmitEditing={login}
+          />
+          <LinkButton
+            title={showPassword ? 'Hide password' : 'Show password'}
+            onPress={() => setShowPassword((visible) => !visible)}
           />
           <PrimaryButton
-            title={hasHydrated ? 'Continue' : 'Loading records...'}
-            onPress={continueLogin}
+            title={hasHydrated ? 'Login' : 'Loading records...'}
+            onPress={login}
             disabled={!hasHydrated}
           />
+          {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
+          {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}
           {notFound ? (
+            <Text style={styles.message}>
+              Create a new Teacher ID to get started.
+            </Text>
+          ) : null}
+          {legacyPasswordRequired ? (
             <>
-              <Text style={styles.notFound}>ID not found. Create your teacher profile to sign up.</Text>
+              <Text style={styles.message}>
+                This saved profile needs a password before you can log in. Set one to keep using your existing records.
+              </Text>
               <PrimaryButton
-                title="Sign Up"
+                title="Set Password for Existing Teacher ID"
                 onPress={() => router.push({
                   pathname: '/profile-setup',
-                  params: { id: teacherId.trim() },
+                  params: { legacyId: teacherId.trim() },
                 })}
                 secondary
               />
             </>
           ) : null}
+          <PrimaryButton
+            title="Create New Teacher ID"
+            onPress={() => router.push({
+              pathname: '/profile-setup',
+              params: notFound ? { id: teacherId.trim() } : {},
+            })}
+            secondary={!notFound}
+          />
         </Surface>
       </ScrollView>
     </PageFrame>
@@ -72,8 +141,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingBottom: 24,
   },
-  notFound: {
+  message: {
     color: '#a43b3b',
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 14,
+  },
+  successMessage: {
+    color: '#237448',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 14,

@@ -2,8 +2,16 @@ import React from 'react';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { PageFrame, PageHeader, PrimaryButton, Surface } from '../components/GradeUI';
+import { useGradeStore } from '../store/useGradeStore';
 
 export default function WelcomeScreen() {
+  const setSelectedPlatform = useGradeStore((state) => state.setSelectedPlatform);
+
+  const selectPlatform = (platform: 'android' | 'windows') => {
+    setSelectedPlatform(platform);
+    router.push('/login');
+  };
+
   return (
     <PageFrame>
       <ScrollView contentContainerStyle={styles.content}>
@@ -13,10 +21,10 @@ export default function WelcomeScreen() {
           <Text style={styles.description}>
             Your records stay on this device and work offline.
           </Text>
-          <PrimaryButton title="Continue on Android" onPress={() => router.push('/login')} />
+          <PrimaryButton title="Continue on Android" onPress={() => selectPlatform('android')} />
           <PrimaryButton
             title="Continue on Windows"
-            onPress={() => router.push('/login')}
+            onPress={() => selectPlatform('windows')}
             secondary
           />
         </Surface>

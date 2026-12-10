@@ -18,7 +18,10 @@ export type Student = {
 export type TeacherAccount = {
   id: string;
   name: string;
+  password?: string;
   students: Student[];
 };
+
+export type PlatformChoice = 'android' | 'windows';
 
 export type GradeCategory = 'Weak' | 'Average' | 'Good';
