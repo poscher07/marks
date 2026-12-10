@@ -8,6 +8,9 @@ type CloudSyncStatus = 'idle' | 'syncing' | 'error';
 type LoginResult = 'success' | 'not-found' | 'incorrect-password' | 'error';
 type RegistrationResult = 'success' | 'taken' | 'error';
 
+const API_TIMEOUT_MS = 45_000;
+const API_RETRY_COUNT = 1;
+
 type GradeState = {
   teacherAccounts: TeacherAccount[];
   currentTeacherId: string | null;
@@ -37,6 +40,20 @@ class ApiRequestError extends Error {
     super(message);
     this.name = 'ApiRequestError';
   }
+}
+
+class ApiTimeoutError extends Error {
+  constructor() {
+    super('Cloud service timed out while waking up.');
+    this.name = 'ApiTimeoutError';
+  }
+}
+
+function isRetryableRequestError(error: unknown): boolean {
+  return !(error instanceof ApiRequestError)
+    || error.status === 408
+    || error.status === 429
+    || error.status >= 500;
 }
 
 function normalizeTeacherId(id: string): string {
@@ -71,29 +88,58 @@ async function requestJson(
   path: string,
   init: RequestInit,
 ): Promise<Record<string, unknown>> {
-  const response = await fetch(`${API_BASE_URL}${path}`, init);
-  const text = await response.text();
-  let payload: unknown;
+  for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, API_TIMEOUT_MS);
 
-  try {
-    payload = JSON.parse(text);
-  } catch {
-    throw new Error('The cloud service is starting up or returned an invalid response. Please try again.');
+    try {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        ...init,
+        signal: controller.signal,
+      });
+      const text = await response.text();
+      let payload: unknown;
+
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        throw new Error('The cloud service is starting up or returned an invalid response. Please try again.');
+      }
+
+      if (!isRecord(payload)) {
+        throw new Error('The cloud service returned an invalid response. Please try again.');
+      }
+      if (!response.ok) {
+        throw new ApiRequestError(
+          response.status,
+          typeof payload.error === 'string' ? payload.error : 'Cloud request failed.',
+        );
+      }
+      return payload;
+    } catch (error) {
+      if (attempt < API_RETRY_COUNT && isRetryableRequestError(error)) {
+        continue;
+      }
+      if (timedOut) {
+        throw new ApiTimeoutError();
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
 
-  if (!isRecord(payload)) {
-    throw new Error('The cloud service returned an invalid response. Please try again.');
-  }
-  if (!response.ok) {
-    throw new ApiRequestError(
-      response.status,
-      typeof payload.error === 'string' ? payload.error : 'Cloud request failed.',
-    );
-  }
-  return payload;
+  throw new Error('The cloud request could not be completed.');
 }
 
 function getCloudError(error: unknown): string {
+  if (error instanceof ApiTimeoutError) {
+    return 'Cloud service is still waking up. Your local records are safe; please try again shortly.';
+  }
   if (error instanceof ApiRequestError) {
     if (error.status === 401) return 'Your cloud session expired. Log in again to sync your records.';
     if (error.status >= 500) return 'Cloud sync is temporarily unavailable. Your local records are safe.';

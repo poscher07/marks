@@ -35,4 +35,4 @@ The API is in `backend/` and can be deployed from the repository's `render.yaml`
 
 When `DATABASE_URL` is unset, the API uses `backend/data/gradescope-db.json` as a local fallback. This file is ignored by Git; file storage on Render Free is ephemeral and is not suitable for production data.
 
-The app defaults to `https://gradescope-api.onrender.com`. Set `EXPO_PUBLIC_API_URL` at build time to use a different API deployment.
+The app defaults to `https://gradescope-api-wa8y.onrender.com`. Set `EXPO_PUBLIC_API_URL` at build time to use a different API deployment.
