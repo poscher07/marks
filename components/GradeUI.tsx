@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SpringMotionView } from './SpringMotionView';
+import { useGradeStore } from '../store/useGradeStore';
 
 const colors = {
   background: '#f5f7fb',
@@ -22,10 +23,26 @@ const colors = {
 export function PageFrame({ children }: PropsWithChildren) {
   return (
     <SafeAreaView style={styles.safeArea}>
+      <CloudSyncBanner />
       <SpringMotionView style={styles.pageContent} animateOnMount={false} animateOnFocus>
         {children}
       </SpringMotionView>
     </SafeAreaView>
+  );
+}
+
+function CloudSyncBanner() {
+  const status = useGradeStore((state) => state.cloudSyncStatus);
+  const message = useGradeStore((state) => state.cloudSyncError);
+  if (status === 'idle') return null;
+
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      style={[styles.cloudSyncBanner, status === 'error' && styles.cloudSyncError]}
+    >
+      {status === 'syncing' ? 'Syncing with cloud...' : message ?? 'Cloud sync is unavailable. Your records are safe locally.'}
+    </Text>
   );
 }
 
@@ -101,6 +118,18 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     flex: 1,
+  },
+  cloudSyncBanner: {
+    backgroundColor: '#f3eee3',
+    color: colors.primary,
+    fontSize: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    textAlign: 'center',
+  },
+  cloudSyncError: {
+    backgroundColor: '#fff2ee',
+    color: '#8a3026',
   },
   header: {
     paddingHorizontal: 20,

@@ -14,12 +14,12 @@ function LoginForm({ notice }: { notice?: string }) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [legacyPasswordRequired, setLegacyPasswordRequired] = useState(false);
   const [feedback, setFeedback] = useState('');
   const loginTeacher = useGradeStore((state) => state.loginTeacher);
   const hasHydrated = useGradeStore((state) => state.hasHydrated);
+  const isSyncing = useGradeStore((state) => state.cloudSyncStatus === 'syncing');
 
-  const login = () => {
+  const login = async () => {
     const id = teacherId.trim();
     if (!hasHydrated) return;
     if (!id || !password) {
@@ -28,30 +28,26 @@ function LoginForm({ notice }: { notice?: string }) {
       return;
     }
 
-    const result = loginTeacher(id, password);
+    const result = await loginTeacher(id, password);
     if (result === 'not-found') {
       setNotFound(true);
-      setLegacyPasswordRequired(false);
       setFeedback('Teacher ID not found');
       Alert.alert('Teacher ID not found');
       return;
     }
     if (result === 'incorrect-password') {
       setNotFound(false);
-      setLegacyPasswordRequired(false);
       setFeedback('Incorrect password. Please try again.');
       Alert.alert('Incorrect password. Please try again.');
       return;
     }
-    if (result === 'password-not-set') {
+    if (result === 'error') {
       setNotFound(false);
-      setLegacyPasswordRequired(true);
-      setFeedback('');
+      setFeedback('Could not reach the cloud service. It may be waking up; please try again.');
       return;
     }
 
     setNotFound(false);
-    setLegacyPasswordRequired(false);
     setFeedback('');
     router.replace('/dashboard');
   };
@@ -73,7 +69,6 @@ function LoginForm({ notice }: { notice?: string }) {
             onChangeText={(value) => {
               setTeacherId(value);
               setNotFound(false);
-              setLegacyPasswordRequired(false);
               setFeedback('');
             }}
             autoCapitalize="none"
@@ -86,7 +81,6 @@ function LoginForm({ notice }: { notice?: string }) {
             onChangeText={(value) => {
               setPassword(value);
               setNotFound(false);
-              setLegacyPasswordRequired(false);
               setFeedback('');
             }}
             autoCapitalize="none"
@@ -101,9 +95,9 @@ function LoginForm({ notice }: { notice?: string }) {
             onPress={() => setShowPassword((visible) => !visible)}
           />
           <PrimaryButton
-            title={hasHydrated ? 'Login' : 'Loading records...'}
+            title={!hasHydrated ? 'Loading records...' : isSyncing ? 'Syncing with cloud...' : 'Login'}
             onPress={login}
-            disabled={!hasHydrated}
+            disabled={!hasHydrated || isSyncing}
           />
           {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
           {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}
@@ -111,21 +105,6 @@ function LoginForm({ notice }: { notice?: string }) {
             <Text style={styles.message}>
               Create a new Teacher ID to get started.
             </Text>
-          ) : null}
-          {legacyPasswordRequired ? (
-            <>
-              <Text style={styles.message}>
-                This saved profile needs a password before you can log in. Set one to keep using your existing records.
-              </Text>
-              <PrimaryButton
-                title="Set Password for Existing Teacher ID"
-                onPress={() => router.push({
-                  pathname: '/profile-setup',
-                  params: { legacyId: teacherId.trim() },
-                })}
-                secondary
-              />
-            </>
           ) : null}
           <PrimaryButton
             title="Create New Teacher ID"

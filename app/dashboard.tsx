@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { router } from 'expo-router';
+import React, { useCallback, useEffect } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
@@ -18,7 +18,15 @@ export default function DashboardScreen() {
     state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
   );
   const hasHydrated = useGradeStore((state) => state.hasHydrated);
+  const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
+  const refreshTeacherStudents = useGradeStore((state) => state.refreshTeacherStudents);
   const setCurrentTeacher = useGradeStore((state) => state.setCurrentTeacher);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (currentTeacherId) void refreshTeacherStudents(currentTeacherId);
+    }, [currentTeacherId, refreshTeacherStudents]),
+  );
 
   useEffect(() => {
     if (hasHydrated && !teacher) router.replace('/login');

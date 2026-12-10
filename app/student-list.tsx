@@ -1,15 +1,23 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader } from '../components/GradeUI';
 import { SpringMotionView } from '../components/SpringMotionView';
 
 export default function StudentListScreen() {
+  const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
+  const refreshTeacherStudents = useGradeStore((state) => state.refreshTeacherStudents);
   const teacher = useGradeStore((state) =>
     state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
   );
+  useFocusEffect(
+    useCallback(() => {
+      if (currentTeacherId) void refreshTeacherStudents(currentTeacherId);
+    }, [currentTeacherId, refreshTeacherStudents]),
+  );
+
   const sortedStudents = [...(teacher?.students ?? [])].sort((a, b) =>
     a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true }),
   );

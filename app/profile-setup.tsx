@@ -15,10 +15,10 @@ export default function ProfileSetupScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState(legacyTeacher?.name ?? '');
   const [feedback, setFeedback] = useState('');
-  const addTeacher = useGradeStore((state) => state.addTeacher);
-  const setLegacyTeacherPassword = useGradeStore((state) => state.setLegacyTeacherPassword);
+  const registerTeacher = useGradeStore((state) => state.registerTeacher);
+  const isSyncing = useGradeStore((state) => state.cloudSyncStatus === 'syncing');
 
-  const saveAccount = () => {
+  const saveAccount = async () => {
     const accountId = (legacyTeacher?.id ?? teacherId).trim();
     const accountPassword = password;
     const teacherName = name.trim();
@@ -28,32 +28,20 @@ export default function ProfileSetupScreen() {
       return;
     }
 
-    if (legacyId) {
-      if (!legacyTeacher || !setLegacyTeacherPassword(accountId, accountPassword, teacherName)) {
-        setFeedback('This saved profile is unavailable. Return to login and try again.');
-        Alert.alert('Profile unavailable', 'Return to login and try again.');
-        router.replace('/login');
-        return;
-      }
-      const notice = 'Password set successfully. Please log in with your Teacher ID and Password.';
-      Alert.alert(
-        'Password set',
-        notice,
-      );
-      router.replace({ pathname: '/login', params: { notice } });
-      return;
-    }
-
-    if (!addTeacher(accountId, accountPassword, teacherName)) {
+    const result = await registerTeacher(accountId, accountPassword, teacherName);
+    if (result === 'taken') {
       setFeedback('Teacher ID already taken. Choose a different Teacher ID.');
       Alert.alert('Teacher ID already taken', 'Choose a different Teacher ID.');
       return;
     }
+    if (result === 'error') {
+      const error = useGradeStore.getState().cloudSyncError;
+      setFeedback(error ?? 'Could not reach the cloud service. It may be waking up; please try again.');
+      return;
+    }
+
     const notice = 'New Teacher ID created successfully. Please log in with your Teacher ID and Password.';
-    Alert.alert(
-      'Account created',
-      notice,
-    );
+    Alert.alert('Account created', notice);
     router.replace({ pathname: '/login', params: { notice } });
   };
 
@@ -111,8 +99,9 @@ export default function ProfileSetupScreen() {
           />
           {feedback ? <Text style={styles.feedback} accessibilityLiveRegion="polite">{feedback}</Text> : null}
           <PrimaryButton
-            title={legacyTeacher ? 'Save Password' : 'Create Account'}
+            title={isSyncing ? 'Syncing with cloud...' : legacyTeacher ? 'Save Password' : 'Create Account'}
             onPress={saveAccount}
+            disabled={isSyncing}
           />
         </Surface>
       </ScrollView>
