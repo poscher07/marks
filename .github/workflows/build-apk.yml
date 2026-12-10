@@ -30,45 +30,20 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean
 
-      - name: Verify offline debug bundle configuration
-        # In the current React Native Gradle plugin, an empty debuggableVariants list
-        # is the supported equivalent of bundleInDebug = true.
-        run: grep -Fq 'debuggableVariants = []' android/app/build.gradle
+      - name: Bundle Android JavaScript
+        run: |
+          mkdir -p android/app/src/main/assets android/app/src/main/res
+          npx expo export:embed \
+            --platform android \
+            --dev false \
+            --entry-file node_modules/expo-router/entry.js \
+            --bundle-output android/app/src/main/assets/index.android.bundle \
+            --assets-dest android/app/src/main/res
+          test -s android/app/src/main/assets/index.android.bundle
 
       - name: Assemble standalone debug APK
-        run: |
-          cd android
-          log_file="$(mktemp)"
-          for attempt in 1 2 3; do
-            gradle_args=(assembleDebug --stacktrace)
-            if [ "$attempt" -gt 1 ]; then
-              gradle_args+=(--refresh-dependencies)
-            fi
-
-            set +e
-            ./gradlew "${gradle_args[@]}" 2>&1 | tee "$log_file"
-            gradle_status=${PIPESTATUS[0]}
-            set -e
-
-            if [ "$gradle_status" -eq 0 ]; then
-              exit 0
-            fi
-
-            if [ "$attempt" -eq 3 ] || ! grep -Fq "could not resolve plugin artifact 'org.gradle.toolchains.foojay-resolver-convention" "$log_file"; then
-              exit "$gradle_status"
-            fi
-
-            echo "Retrying transient Foojay plugin repository resolution failure (attempt $((attempt + 1)) of 3)."
-            sleep $((attempt * 15))
-          done
-
-      - name: Copy bundled JavaScript for inspection
-        run: |
-          bundle="$(find android/app/build -type f -name index.android.bundle -print -quit)"
-          test -n "$bundle"
-          mkdir -p android/app/src/main/assets
-          cp "$bundle" android/app/src/main/assets/index.android.bundle
-          test -s android/app/src/main/assets/index.android.bundle
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

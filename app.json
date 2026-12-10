@@ -29,7 +29,6 @@
     "plugins": [
       "expo-router",
       "expo-sharing",
-      "./plugins/withAndroidDebugBundle",
       [
         "expo-splash-screen",
         {
