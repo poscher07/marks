@@ -1,6 +1,7 @@
 import React from 'react';
 import { router, usePathname } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { SpringMotionView } from './SpringMotionView';
 
 const tabs = [
   { label: 'Create', route: '/create-student' },
@@ -15,15 +16,16 @@ export function BottomTabs() {
       {tabs.map((tab) => {
         const selected = pathname === tab.route;
         return (
-          <TouchableOpacity
-            accessibilityRole="button"
+          <SpringMotionView
             accessibilityState={{ selected }}
             key={tab.route}
             onPress={() => router.replace(tab.route)}
-            style={styles.tab}
+            style={[styles.tab, selected && styles.selectedTab]}
+            glow={selected}
+            animateOnMount={false}
           >
             <Text style={[styles.label, selected && styles.selected]}>{tab.label}</Text>
-          </TouchableOpacity>
+          </SpringMotionView>
         );
       })}
     </View>
@@ -43,6 +45,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     minHeight: 54,
+    marginHorizontal: 3,
+    marginTop: 4,
+  },
+  selectedTab: {
+    backgroundColor: '#273A37',
+    borderRadius: 12,
   },
   label: {
     color: '#64748b',
@@ -50,6 +58,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   selected: {
-    color: '#3157d5',
+    color: '#F8F3E9',
   },
 });

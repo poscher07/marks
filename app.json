@@ -4,29 +4,41 @@
     "slug": "gradescope",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/gradescope-logo.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/gradescope-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#273A37"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#273A37",
+        "foregroundImage": "./assets/gradescope-logo.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.marks"
     },
     "web": {
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/gradescope-logo.png",
       "bundler": "metro"
     },
     "plugins": [
       "expo-router",
       "expo-sharing",
-      "./plugins/withAndroidDebugBundle"
+      "./plugins/withAndroidDebugBundle",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#273A37",
+          "image": "./assets/gradescope-logo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ]
     ]
   }
 }

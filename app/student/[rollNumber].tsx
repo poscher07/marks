@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PageFrame } from '../../components/GradeUI';
+import { SpringMotionView } from '../../components/SpringMotionView';
 import { GradeCategory, Student, StudentTest } from '../../types/grade';
 import { getGradeCategory, getSubjectPercentage, getTestPercentage } from '../../utils/grades';
 import { generateStudentPdf } from '../../utils/generateStudentPdf';
@@ -126,17 +127,18 @@ export default function StudentDetailScreen() {
     <PageFrame>
       <View style={styles.page}>
         <View style={styles.topBar}>
-          <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.backButton}>
+          <SpringMotionView onPress={() => router.back()} style={styles.backButton} animateOnMount={false}>
             <Text style={styles.backText}>Back</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityRole="button"
+          </SpringMotionView>
+          <SpringMotionView
             disabled={!student}
             onPress={downloadPdf}
             style={[styles.downloadButton, !student && styles.disabled]}
+            glow
+            animateOnMount={false}
           >
             <Text style={styles.downloadText}>Download PDF</Text>
-          </TouchableOpacity>
+          </SpringMotionView>
         </View>
         {student ? (
           <ScrollView contentContainerStyle={styles.content}>
@@ -200,19 +202,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   backText: {
-    color: '#3157d5',
+    color: '#273A37',
     fontSize: 14,
     fontWeight: '700',
   },
   downloadButton: {
-    backgroundColor: '#3157d5',
+    backgroundColor: '#273A37',
+    borderColor: '#D5CBB8',
     borderRadius: 9,
+    borderWidth: 1,
     justifyContent: 'center',
     minHeight: 40,
     paddingHorizontal: 13,
   },
   downloadText: {
-    color: '#ffffff',
+    color: '#F8F3E9',
     fontSize: 13,
     fontWeight: '700',
   },

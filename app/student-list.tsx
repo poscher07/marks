@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
 import { router } from 'expo-router';
 import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader } from '../components/GradeUI';
+import { SpringMotionView } from '../components/SpringMotionView';
 
 export default function StudentListScreen() {
   const teacher = useGradeStore((state) =>
@@ -36,13 +37,14 @@ export default function StudentListScreen() {
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={styles.testsTakenCount}>Tests: {item.tests.length}</Text>
-                  <TouchableOpacity
-                    accessibilityRole="button"
+                  <SpringMotionView
                     style={styles.detailsButton}
                     onPress={() => viewStudentDetails(item.rollNumber)}
+                    glow
+                    animateOnMount={false}
                   >
                     <Text style={styles.detailsText}>Details</Text>
-                  </TouchableOpacity>
+                  </SpringMotionView>
                 </View>
               </View>
             )}
@@ -111,14 +113,16 @@ const styles = StyleSheet.create({
   },
   detailsButton: {
     alignItems: 'center',
-    backgroundColor: '#e9eefc',
+    backgroundColor: '#273A37',
+    borderColor: '#D5CBB8',
     borderRadius: 8,
+    borderWidth: 1,
     justifyContent: 'center',
     minHeight: 38,
     minWidth: 64,
   },
   detailsText: {
-    color: '#3157d5',
+    color: '#F8F3E9',
     fontSize: 12,
     fontWeight: '700',
   },

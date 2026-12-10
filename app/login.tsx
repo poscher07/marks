@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text } from 'react-native';
 import { LinkButton, PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
 import { useGradeStore } from '../store/useGradeStore';
 
@@ -59,6 +59,12 @@ function LoginForm({ notice }: { notice?: string }) {
   return (
     <PageFrame>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Image
+          accessibilityLabel="GradeScope logo"
+          source={require('../assets/gradescope-logo.png')}
+          resizeMode="contain"
+          style={styles.logo}
+        />
         <PageHeader title="Teacher Login" subtitle="Enter your Teacher ID and Password to continue." />
         <Surface>
           <TextField
@@ -140,6 +146,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingBottom: 24,
+  },
+  logo: {
+    alignSelf: 'center',
+    height: 96,
+    marginBottom: 4,
+    width: 96,
   },
   message: {
     color: '#a43b3b',

@@ -1,14 +1,15 @@
 import React, { useEffect } from 'react';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
+import { SpringMotionView } from '../components/SpringMotionView';
 import { useGradeStore } from '../store/useGradeStore';
 import { getGreeting } from '../utils/grades';
 
 const actions = [
   { title: 'Create New Student Record', detail: 'Add a student and their first test.', route: '/create-student' },
-  { title: 'Update Student Record', detail: 'Update marks or record another test.', route: '/update-student' },
+  { title: 'Update Existing Student Record', detail: 'Update marks or record another test.', route: '/update-student' },
   { title: 'Student List', detail: 'Browse reports sorted by roll number.', route: '/student-list' },
 ] as const;
 
@@ -36,26 +37,28 @@ export default function DashboardScreen() {
             <Text style={styles.caption}>student records</Text>
           </Surface>
           {actions.map((action) => (
-            <TouchableOpacity
-              accessibilityRole="button"
+            <SpringMotionView
               key={action.route}
               onPress={() => router.push(action.route)}
               style={styles.action}
+              glow
+              animateOnMount={false}
+              animateOnFocus
             >
               <Text style={styles.actionTitle}>{action.title}</Text>
               <Text style={styles.actionDetail}>{action.detail}</Text>
-            </TouchableOpacity>
+            </SpringMotionView>
           ))}
-          <TouchableOpacity
-            accessibilityRole="button"
+          <SpringMotionView
             onPress={() => {
               setCurrentTeacher(null);
               router.replace('/login');
             }}
             style={styles.signOut}
+            animateOnMount={false}
           >
             <Text style={styles.signOutText}>Switch teacher</Text>
-          </TouchableOpacity>
+          </SpringMotionView>
         </ScrollView>
         <BottomTabs />
       </View>
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
   },
   action: {
     backgroundColor: '#ffffff',
-    borderColor: '#dce3ef',
+    borderColor: '#D5CBB8',
     borderRadius: 15,
     borderWidth: 1,
     marginHorizontal: 16,
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   signOutText: {
-    color: '#3157d5',
+    color: '#273A37',
     fontSize: 14,
     fontWeight: '600',
   },

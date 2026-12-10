@@ -1,6 +1,6 @@
 import React from 'react';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text } from 'react-native';
 import { PageFrame, PageHeader, PrimaryButton, Surface } from '../components/GradeUI';
 import { useGradeStore } from '../store/useGradeStore';
 
@@ -15,6 +15,12 @@ export default function WelcomeScreen() {
   return (
     <PageFrame>
       <ScrollView contentContainerStyle={styles.content}>
+        <Image
+          accessibilityLabel="GradeScope logo"
+          source={require('../assets/gradescope-logo.png')}
+          resizeMode="contain"
+          style={styles.logo}
+        />
         <PageHeader title="GradeScope" subtitle="Student progress, made clear." />
         <Surface>
           <Text style={styles.heading}>Choose your platform</Text>
@@ -38,6 +44,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingBottom: 24,
+  },
+  logo: {
+    alignSelf: 'center',
+    height: 112,
+    marginBottom: 4,
+    width: 112,
   },
   heading: {
     color: '#172033',

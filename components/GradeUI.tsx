@@ -4,22 +4,29 @@ import {
   Text,
   TextInput,
   TextInputProps,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SpringMotionView } from './SpringMotionView';
 
 const colors = {
   background: '#f5f7fb',
   ink: '#172033',
   muted: '#64748b',
-  primary: '#3157d5',
+  primary: '#273A37',
+  cream: '#D5CBB8',
   border: '#dce3ef',
   white: '#ffffff',
 };
 
 export function PageFrame({ children }: PropsWithChildren) {
-  return <SafeAreaView style={styles.safeArea}>{children}</SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <SpringMotionView style={styles.pageContent} animateOnMount={false} animateOnFocus>
+        {children}
+      </SpringMotionView>
+    </SafeAreaView>
+  );
 }
 
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
@@ -63,8 +70,7 @@ export function PrimaryButton({
   secondary?: boolean;
 }) {
   return (
-    <TouchableOpacity
-      accessibilityRole="button"
+    <SpringMotionView
       disabled={disabled}
       onPress={onPress}
       style={[
@@ -72,17 +78,19 @@ export function PrimaryButton({
         secondary && styles.secondaryButton,
         disabled && styles.disabledButton,
       ]}
+      glow
+      animateOnMount={false}
     >
       <Text style={[styles.buttonText, secondary && styles.secondaryButtonText]}>{title}</Text>
-    </TouchableOpacity>
+    </SpringMotionView>
   );
 }
 
 export function LinkButton({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.linkButton}>
+    <SpringMotionView onPress={onPress} style={styles.linkButton} animateOnMount={false}>
       <Text style={styles.linkText}>{title}</Text>
-    </TouchableOpacity>
+    </SpringMotionView>
   );
 }
 
@@ -90,6 +98,9 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  pageContent: {
+    flex: 1,
   },
   header: {
     paddingHorizontal: 20,
@@ -137,20 +148,22 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     backgroundColor: colors.primary,
+    borderColor: colors.cream,
     borderRadius: 11,
+    borderWidth: 1,
     justifyContent: 'center',
     marginTop: 8,
     minHeight: 48,
     paddingHorizontal: 16,
   },
   secondaryButton: {
-    backgroundColor: '#e9eefc',
+    backgroundColor: '#F3EEE3',
   },
   disabledButton: {
     opacity: 0.55,
   },
   buttonText: {
-    color: colors.white,
+    color: '#F8F3E9',
     fontSize: 15,
     fontWeight: '700',
   },
