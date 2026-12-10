@@ -38,7 +38,29 @@ jobs:
       - name: Assemble standalone debug APK
         run: |
           cd android
-          ./gradlew assembleDebug --stacktrace
+          log_file="$(mktemp)"
+          for attempt in 1 2 3; do
+            gradle_args=(assembleDebug --stacktrace)
+            if [ "$attempt" -gt 1 ]; then
+              gradle_args+=(--refresh-dependencies)
+            fi
+
+            set +e
+            ./gradlew "${gradle_args[@]}" 2>&1 | tee "$log_file"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$gradle_status" -eq 0 ]; then
+              exit 0
+            fi
+
+            if [ "$attempt" -eq 3 ] || ! grep -Fq "could not resolve plugin artifact 'org.gradle.toolchains.foojay-resolver-convention" "$log_file"; then
+              exit "$gradle_status"
+            fi
+
+            echo "Retrying transient Foojay plugin repository resolution failure (attempt $((attempt + 1)) of 3)."
+            sleep $((attempt * 15))
+          done
 
       - name: Copy bundled JavaScript for inspection
         run: |
