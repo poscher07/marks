@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --clean
+
+      - name: Verify offline debug bundle configuration
+        # In the current React Native Gradle plugin, an empty debuggableVariants list
+        # is the supported equivalent of bundleInDebug = true.
+        run: grep -Fq 'debuggableVariants = []' android/app/build.gradle
+
+      - name: Assemble standalone debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Copy bundled JavaScript for inspection
+        run: |
+          bundle="$(find android/app/build -type f -name index.android.bundle -print -quit)"
+          test -n "$bundle"
+          mkdir -p android/app/src/main/assets
+          cp "$bundle" android/app/src/main/assets/index.android.bundle
+          test -s android/app/src/main/assets/index.android.bundle
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradescope-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

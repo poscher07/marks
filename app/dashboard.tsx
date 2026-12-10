@@ -1,0 +1,111 @@
+import React, { useEffect } from 'react';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { BottomTabs } from '../components/BottomTabs';
+import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
+import { useGradeStore } from '../store/useGradeStore';
+import { getGreeting } from '../utils/grades';
+
+const actions = [
+  { title: 'Create New Student Record', detail: 'Add a student and their first test.', route: '/create-student' },
+  { title: 'Update Student Record', detail: 'Update marks or record another test.', route: '/update-student' },
+  { title: 'Student List', detail: 'Browse reports sorted by roll number.', route: '/student-list' },
+] as const;
+
+export default function DashboardScreen() {
+  const teacher = useGradeStore((state) =>
+    state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
+  );
+  const hasHydrated = useGradeStore((state) => state.hasHydrated);
+  const setCurrentTeacher = useGradeStore((state) => state.setCurrentTeacher);
+
+  useEffect(() => {
+    if (hasHydrated && !teacher) router.replace('/login');
+  }, [hasHydrated, teacher]);
+
+  return (
+    <PageFrame>
+      <View style={styles.container}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <PageHeader
+            title={`${getGreeting()}, ${teacher?.name ?? 'Teacher'}`}
+            subtitle="Your classroom overview"
+          />
+          <Surface>
+            <Text style={styles.count}>{teacher?.students.length ?? 0}</Text>
+            <Text style={styles.caption}>student records</Text>
+          </Surface>
+          {actions.map((action) => (
+            <TouchableOpacity
+              accessibilityRole="button"
+              key={action.route}
+              onPress={() => router.push(action.route)}
+              style={styles.action}
+            >
+              <Text style={styles.actionTitle}>{action.title}</Text>
+              <Text style={styles.actionDetail}>{action.detail}</Text>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => {
+              setCurrentTeacher(null);
+              router.replace('/login');
+            }}
+            style={styles.signOut}
+          >
+            <Text style={styles.signOutText}>Switch teacher</Text>
+          </TouchableOpacity>
+        </ScrollView>
+        <BottomTabs />
+      </View>
+    </PageFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    paddingBottom: 20,
+  },
+  count: {
+    color: '#3157d5',
+    fontSize: 32,
+    fontWeight: '700',
+  },
+  caption: {
+    color: '#64748b',
+    fontSize: 14,
+    marginTop: 2,
+  },
+  action: {
+    backgroundColor: '#ffffff',
+    borderColor: '#dce3ef',
+    borderRadius: 15,
+    borderWidth: 1,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 16,
+  },
+  actionTitle: {
+    color: '#172033',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  actionDetail: {
+    color: '#64748b',
+    fontSize: 13,
+    marginTop: 5,
+  },
+  signOut: {
+    alignItems: 'center',
+    padding: 14,
+  },
+  signOutText: {
+    color: '#3157d5',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+});

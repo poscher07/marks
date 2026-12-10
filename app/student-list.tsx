@@ -1,0 +1,125 @@
+import React from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useGradeStore } from '../store/useGradeStore';
+import { router } from 'expo-router';
+import { BottomTabs } from '../components/BottomTabs';
+import { PageFrame, PageHeader } from '../components/GradeUI';
+
+export default function StudentListScreen() {
+  const teacher = useGradeStore((state) =>
+    state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
+  );
+  const sortedStudents = [...(teacher?.students ?? [])].sort((a, b) =>
+    a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true }),
+  );
+
+  const viewStudentDetails = (rollNumber: string) => {
+    router.push({ pathname: '/student/[rollNumber]', params: { rollNumber } });
+  };
+
+  return (
+    <PageFrame>
+      <View style={styles.container}>
+        <PageHeader title="Student list" subtitle="Sorted by roll number" />
+        {sortedStudents.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No students found. Create a new student record first.</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={sortedStudents}
+            renderItem={({ item }) => (
+              <View style={styles.row}>
+                <View style={styles.rowLeft}>
+                  <Text style={styles.rollNumber}>{item.rollNumber}</Text>
+                  <Text style={styles.studentName} numberOfLines={1}>{item.name}</Text>
+                </View>
+                <View style={styles.rowRight}>
+                  <Text style={styles.testsTakenCount}>Tests: {item.tests.length}</Text>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.detailsButton}
+                    onPress={() => viewStudentDetails(item.rollNumber)}
+                  >
+                    <Text style={styles.detailsText}>Details</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+            keyExtractor={(item) => item.rollNumber}
+            contentContainerStyle={styles.listContent}
+          />
+        )}
+        <BottomTabs />
+      </View>
+    </PageFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emptyText: {
+    color: '#64748b',
+    fontSize: 16,
+  },
+  listContent: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderColor: '#dce3ef',
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 8,
+    minHeight: 68,
+    paddingHorizontal: 12,
+  },
+  rowLeft: {
+    flex: 1,
+    minWidth: 0,
+  },
+  rollNumber: {
+    color: '#3157d5',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  studentName: {
+    color: '#172033',
+    fontSize: 14,
+    marginTop: 3,
+  },
+  rowRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  testsTakenCount: {
+    color: '#64748b',
+    fontSize: 12,
+    marginRight: 8,
+  },
+  detailsButton: {
+    alignItems: 'center',
+    backgroundColor: '#e9eefc',
+    borderRadius: 8,
+    justifyContent: 'center',
+    minHeight: 38,
+    minWidth: 64,
+  },
+  detailsText: {
+    color: '#3157d5',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+});
