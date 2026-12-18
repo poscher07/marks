@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
-import { FeedbackPressable } from '../components/FeedbackPressable';
+import { NeumorphicButton } from '../components/NeumorphicButton';
 import { resizeSubjects, SubjectsEditor } from '../components/SubjectsEditor';
 import { Student, StudentTest, Subject } from '../types/grade';
 import { useGradeStore } from '../store/useGradeStore';
@@ -117,7 +117,7 @@ export default function UpdateStudentScreen() {
               autoCapitalize="none"
               placeholder="Student roll number"
             />
-            <PrimaryButton title="Find student" onPress={lookup} />
+            <PrimaryButton title="Find student" onPress={lookup} glowColor="#3B82F6" />
           </Surface>
           {student ? (
             <>
@@ -127,7 +127,8 @@ export default function UpdateStudentScreen() {
                 <Text style={styles.sectionTitle}>Choose a test to update</Text>
                 <View style={styles.testList}>
                   {student.tests.map((test) => (
-                    <FeedbackPressable
+                    <NeumorphicButton
+                      glowColor="#3B82F6"
                       key={test.testNumber}
                       onPress={() => selectTest(test)}
                       style={[styles.testChip, mode === 'update' && testNumber === test.testNumber && styles.selectedChip]}
@@ -135,10 +136,10 @@ export default function UpdateStudentScreen() {
                       <Text style={[styles.testChipText, mode === 'update' && testNumber === test.testNumber && styles.selectedText]}>
                         Test {test.testNumber}
                       </Text>
-                    </FeedbackPressable>
+                    </NeumorphicButton>
                   ))}
                 </View>
-                <PrimaryButton title="Add a new test" onPress={beginNewTest} secondary />
+                <PrimaryButton title="Add a new test" onPress={beginNewTest} secondary glowColor="#3B82F6" />
               </Surface>
               <Surface>
                 <Text style={styles.sectionTitle}>{mode === 'add' ? 'New test details' : 'Update marks'}</Text>
@@ -167,6 +168,7 @@ export default function UpdateStudentScreen() {
                   }
                   onPress={save}
                   disabled={cloudConnecting}
+                  glowColor="#3B82F6"
                 />
               </Surface>
             </>
@@ -185,16 +187,16 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   studentName: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 19,
     fontWeight: '700',
   },
   rollLabel: {
-    color: '#64748B',
+    color: '#475569',
     marginTop: 4,
   },
   sectionTitle: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 15,
     fontWeight: '700',
     marginTop: 16,
@@ -206,20 +208,28 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   testChip: {
-    backgroundColor: '#F5F0E6',
-    borderRadius: 18,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderWidth: 1,
+    borderRadius: 9999,
     paddingHorizontal: 13,
     paddingVertical: 9,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '4px 4px 8px #C5CDD8, -4px -4px 8px #FFFFFF' }
+      : {}),
   },
   selectedChip: {
-    backgroundColor: '#2C3E3A',
+    backgroundColor: '#E6EBF1',
+    ...(Platform.OS === 'web'
+      ? { boxShadow: 'inset 4px 4px 8px #C5CDD8, inset -4px -4px 8px #FFFFFF' }
+      : {}),
   },
   testChipText: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 13,
     fontWeight: '600',
   },
   selectedText: {
-    color: '#FFFFFF',
+    color: '#3B82F6',
   },
 });

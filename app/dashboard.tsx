@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChevronRight, LogOut, Pencil, UserPlus, UserRoundCog, UsersRound } from 'lucide-react-native';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
-import { FeedbackPressable } from '../components/FeedbackPressable';
+import { NeumorphicButton } from '../components/NeumorphicButton';
 import { useGradeStore } from '../store/useGradeStore';
 import { getGreeting } from '../utils/grades';
 
 const actions = [
-  { title: 'Create New Student Record', detail: 'Add a student and their first test.', route: '/create-student', icon: UserPlus },
-  { title: 'Update Existing Student Record', detail: 'Update marks or record another test.', route: '/update-student', icon: Pencil },
-  { title: 'Student List', detail: 'Browse reports sorted by roll number.', route: '/student-list', icon: UsersRound },
+  { title: 'Create New Student Record', detail: 'Add a student and their first test.', route: '/create-student', icon: UserPlus, glowColor: '#10B981' },
+  { title: 'Update Existing Student Record', detail: 'Update marks or record another test.', route: '/update-student', icon: Pencil, glowColor: '#3B82F6' },
+  { title: 'Student List', detail: 'Browse reports sorted by roll number.', route: '/student-list', icon: UsersRound, glowColor: '#3B82F6' },
 ] as const;
 
 export default function DashboardScreen() {
@@ -56,46 +56,49 @@ export default function DashboardScreen() {
             {actions.map((action) => {
               const Icon = action.icon;
               return (
-                <FeedbackPressable
+                <NeumorphicButton
                   accessibilityLabel={action.title}
+                  glowColor={action.glowColor}
                   key={action.route}
                   onPress={() => router.push(action.route)}
                   style={[styles.action, isDesktop && styles.actionDesktop]}
                 >
                   <View style={styles.actionIcon}>
-                    <Icon size={21} color="#2C3E3A" strokeWidth={2} />
+                    <Icon size={21} color={action.glowColor} strokeWidth={2} />
                   </View>
                   <View style={styles.actionCopy}>
                     <Text style={styles.actionTitle}>{action.title}</Text>
                     <Text style={styles.actionDetail}>{action.detail}</Text>
                   </View>
-                  <ChevronRight size={19} color="#64748B" />
-                </FeedbackPressable>
+                  <ChevronRight size={19} color="#475569" />
+                </NeumorphicButton>
               );
             })}
           </View>
           {!isDesktop ? (
             <View style={styles.mobileAccountActions}>
-              <FeedbackPressable
+              <NeumorphicButton
+                glowColor="#F59E0B"
                 onPress={() => {
                   setCurrentTeacher(null);
                   router.replace('/login');
                 }}
                 style={styles.accountAction}
               >
-                <UserRoundCog size={17} color="#2C3E3A" />
+                <UserRoundCog size={17} color="#F59E0B" />
                 <Text style={styles.signOutText}>Switch teacher</Text>
-              </FeedbackPressable>
-              <FeedbackPressable
+              </NeumorphicButton>
+              <NeumorphicButton
+                glowColor="#EF4444"
                 onPress={() => {
                   setCurrentTeacher(null);
                   router.replace('/login');
                 }}
-                style={styles.accountAction}
+                style={[styles.accountAction, styles.logoutAction]}
               >
-                <LogOut size={17} color="#8A3026" />
+                <LogOut size={17} color="#EF4444" />
                 <Text style={styles.logoutText}>Logout</Text>
-              </FeedbackPressable>
+              </NeumorphicButton>
             </View>
           ) : null}
         </ScrollView>
@@ -114,12 +117,12 @@ const styles = StyleSheet.create({
     paddingTop: 22,
   },
   count: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 32,
     fontWeight: '700',
   },
   caption: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 14,
     marginTop: 2,
   },
@@ -133,8 +136,8 @@ const styles = StyleSheet.create({
   },
   action: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
@@ -146,24 +149,27 @@ const styles = StyleSheet.create({
   },
   actionIcon: {
     alignItems: 'center',
-    backgroundColor: '#F5F0E6',
-    borderRadius: 15,
+    backgroundColor: '#E6EBF1',
+    borderRadius: 9999,
     height: 46,
     justifyContent: 'center',
     marginRight: 13,
     width: 46,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '4px 4px 8px #C5CDD8, -4px -4px 8px #FFFFFF' }
+      : { borderColor: '#FFFFFF', borderWidth: 1, elevation: 2 }),
   },
   actionCopy: {
     flex: 1,
     minWidth: 0,
   },
   actionTitle: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 15,
     fontWeight: '700',
   },
   actionDetail: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 13,
     lineHeight: 19,
     marginTop: 6,
@@ -173,36 +179,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: 4,
+    gap: 8,
   },
   accountAction: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 7,
     padding: 12,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 9999,
+    borderWidth: 1,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '4px 4px 8px #C5CDD8, -4px -4px 8px #FFFFFF' }
+      : { elevation: 2 }),
   },
   signOutText: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 14,
     fontWeight: '600',
   },
   logoutText: {
-    color: '#8A3026',
+    color: '#B91C1C',
     fontSize: 14,
     fontWeight: '600',
   },
   successBanner: {
-    backgroundColor: '#EDF7F0',
-    borderColor: '#E2E8F0',
-    borderRadius: 10,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 10,
     padding: 12,
     alignItems: 'center',
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '4px 4px 8px #C5CDD8, -4px -4px 8px #FFFFFF' }
+      : { elevation: 2 }),
   },
   successText: {
-    color: '#2E7D4C',
+    color: '#047857',
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  logoutAction: {
+    marginLeft: 0,
   },
 });

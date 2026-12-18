@@ -105,6 +105,8 @@ function LoginForm({ notice }: { notice?: string }) {
             }
             onPress={login}
             disabled={!hasHydrated || cloudConnecting}
+            glowColor="#10B981"
+            tooltip="Login to GradeScope"
           />
           {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
           {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}
@@ -141,13 +143,13 @@ const styles = StyleSheet.create({
     width: 76,
   },
   message: {
-    color: '#A43B3B',
+    color: '#B91C1C',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 14,
   },
   successMessage: {
-    color: '#237448',
+    color: '#047857',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 14,

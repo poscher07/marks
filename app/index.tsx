@@ -82,11 +82,16 @@ export default function WelcomeScreen() {
           <Text style={styles.description}>
             Your records stay on this device and work offline.
           </Text>
-          <PrimaryButton title="Continue on Android" onPress={() => selectPlatform('android')} />
+          <PrimaryButton
+            title="Continue on Android"
+            onPress={() => selectPlatform('android')}
+            glowColor="#10B981"
+          />
           <PrimaryButton
             title="Continue on Windows"
             onPress={() => selectPlatform('windows')}
             secondary
+            glowColor="#3B82F6"
           />
           {platformError ? (
             <View style={styles.errorBanner}>
@@ -113,27 +118,27 @@ const styles = StyleSheet.create({
     width: 90,
   },
   heading: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 18,
     fontWeight: '700',
   },
   description: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 14,
     lineHeight: 21,
     marginTop: 8,
     marginBottom: 14,
   },
   errorBanner: {
-    backgroundColor: '#FFF2EE',
-    borderColor: '#E8B4AA',
-    borderRadius: 10,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#EF4444',
+    borderRadius: 16,
     borderWidth: 1,
     marginTop: 12,
     padding: 12,
   },
   errorText: {
-    color: '#8A3026',
+    color: '#B91C1C',
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',

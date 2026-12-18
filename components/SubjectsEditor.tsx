@@ -60,13 +60,13 @@ export function SubjectsEditor({
 
 const styles = StyleSheet.create({
   row: {
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: '#FFFFFF',
     borderBottomWidth: 1,
     marginBottom: 14,
     paddingBottom: 10,
   },
   rowTitle: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 14,
     fontWeight: '700',
     marginBottom: 10,

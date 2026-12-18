@@ -1,18 +1,18 @@
 import React, { useEffect } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PageFrame } from '../../components/GradeUI';
-import { FeedbackPressable } from '../../components/FeedbackPressable';
+import { NeumorphicButton } from '../../components/NeumorphicButton';
 import { GradeCategory, Student, StudentTest } from '../../types/grade';
 import { getGradeCategory, getSubjectPercentage, getTestPercentage } from '../../utils/grades';
 import { generateStudentPdf } from '../../utils/generateStudentPdf';
 import { useGradeStore } from '../../store/useGradeStore';
 
 const categoryColors: Record<GradeCategory, string> = {
-  Weak: '#ef6a62',
-  Average: '#f2b84b',
-  Good: '#48a879',
+  Weak: '#EF4444',
+  Average: '#F59E0B',
+  Good: '#10B981',
 };
 
 function PieChart({ test }: { test: StudentTest }) {
@@ -27,7 +27,7 @@ function PieChart({ test }: { test: StudentTest }) {
   return (
     <View style={styles.chartContainer}>
       <Svg width={116} height={116} viewBox="0 0 116 116">
-        {total === 0 ? <Circle cx={center} cy={center} r={radius} fill="#e2e8f0" /> : null}
+        {total === 0 ? <Circle cx={center} cy={center} r={radius} fill="#C5CDD8" /> : null}
         {total > 0 && (() => {
           let startAngle = -90;
           return (Object.keys(subjectCounts) as GradeCategory[]).map((category) => {
@@ -79,18 +79,18 @@ function ProgressGraph({ student }: { student: Student }) {
   return (
     <View style={styles.graph}>
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-        <Path d={`M ${padding} ${padding} H ${width - padding}`} stroke="#e2e8f0" strokeWidth={1} />
-        <Path d={`M ${padding} ${height / 2} H ${width - padding}`} stroke="#e2e8f0" strokeWidth={1} />
-        <Path d={`M ${padding} ${height - padding} H ${width - padding}`} stroke="#e2e8f0" strokeWidth={1} />
+        <Path d={`M ${padding} ${padding} H ${width - padding}`} stroke="#C5CDD8" strokeWidth={1} />
+        <Path d={`M ${padding} ${height / 2} H ${width - padding}`} stroke="#C5CDD8" strokeWidth={1} />
+        <Path d={`M ${padding} ${height - padding} H ${width - padding}`} stroke="#C5CDD8" strokeWidth={1} />
         {percentages.length > 1 ? (
-          <Polyline points={points} fill="none" stroke="#2C3E3A" strokeWidth={3} />
+          <Polyline points={points} fill="none" stroke="#3B82F6" strokeWidth={3} />
         ) : null}
         {percentages.map((percentage, index) => {
           const x = percentages.length === 1
             ? width / 2
             : padding + (index * (width - padding * 2)) / (percentages.length - 1);
           const y = height - padding - (percentage / 100) * (height - padding * 2);
-          return <Circle key={`${student.tests[index].testNumber}-${index}`} cx={x} cy={y} r={5} fill="#2C3E3A" />;
+          return <Circle key={`${student.tests[index].testNumber}-${index}`} cx={x} cy={y} r={5} fill="#3B82F6" />;
         })}
       </Svg>
       <View style={styles.graphLabels}>
@@ -133,16 +133,18 @@ export default function StudentDetailScreen() {
     <PageFrame>
       <View style={styles.page}>
         <View style={styles.topBar}>
-          <FeedbackPressable onPress={() => router.back()} style={styles.backButton}>
+          <NeumorphicButton onPress={() => router.back()} style={styles.backButton} glowColor="#3B82F6">
             <Text style={styles.backText}>Back</Text>
-          </FeedbackPressable>
-          <FeedbackPressable
+          </NeumorphicButton>
+          <NeumorphicButton
             disabled={!student}
             onPress={downloadPdf}
             style={[styles.downloadButton, !student && styles.disabled]}
+            glowColor="#3B82F6"
+            tooltip="Download PDF"
           >
             <Text style={styles.downloadText}>Download PDF</Text>
-          </FeedbackPressable>
+          </NeumorphicButton>
         </View>
         {student ? (
           <ScrollView contentContainerStyle={styles.content}>
@@ -201,26 +203,31 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   backButton: {
+    alignItems: 'center',
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
     minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
   backText: {
-    color: '#2C3E3A',
+    color: '#3B82F6',
     fontSize: 14,
     fontWeight: '700',
   },
   downloadButton: {
-    backgroundColor: '#2C3E3A',
-    borderColor: '#E2E8F0',
-    borderRadius: 9,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 40,
     paddingHorizontal: 13,
   },
   downloadText: {
-    color: '#FFFFFF',
+    color: '#3B82F6',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -232,30 +239,33 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   name: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 25,
     fontWeight: '700',
   },
   muted: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 13,
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     marginTop: 14,
     padding: 14,
-    shadowColor: '#2C3E3A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 1,
+    shadowColor: '#C5CDD8',
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.32,
+    shadowRadius: 9,
+    elevation: 3,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '6px 6px 12px #C5CDD8, -6px -6px 12px #FFFFFF' }
+      : {}),
   },
   cardTitle: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -293,7 +303,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '6%',
   },
   graphLabel: {
-    color: '#64748b',
+    color: '#475569',
     fontSize: 11,
   },
   testHeader: {
@@ -303,13 +313,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   percentage: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 16,
     fontWeight: '700',
   },
   subjectRow: {
     alignItems: 'center',
-    borderTopColor: '#edf0f5',
+    borderTopColor: '#FFFFFF',
     borderTopWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -319,7 +329,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subjectName: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 14,
     fontWeight: '600',
   },

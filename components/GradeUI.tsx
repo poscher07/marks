@@ -9,18 +9,17 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FeedbackPressable } from './FeedbackPressable';
+import { NeumorphicButton } from './NeumorphicButton';
 import { BottomTabs, DesktopNavigation } from './BottomTabs';
 import { useGradeStore } from '../store/useGradeStore';
 
 const colors = {
-  background: '#F8FAFC',
-  ink: '#2C3E3A',
-  muted: '#64748B',
-  primary: '#2C3E3A',
-  cream: '#F5F0E6',
-  border: '#E2E8F0',
-  white: '#FFFFFF',
+  background: '#E6EBF1',
+  ink: '#1E293B',
+  muted: '#475569',
+  primary: '#1E293B',
+  border: '#FFFFFF',
+  white: '#E6EBF1',
 };
 
 export function PageFrame({ children, variant = 'app' }: PropsWithChildren<{ variant?: 'app' | 'auth' }>) {
@@ -110,16 +109,23 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   secondary = false,
+  glowColor = '#10B981',
+  tooltip,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   secondary?: boolean;
+  glowColor?: string;
+  tooltip?: string;
 }) {
   return (
-    <FeedbackPressable
+    <NeumorphicButton
+      accessibilityLabel={title}
       disabled={disabled}
+      glowColor={glowColor}
       onPress={onPress}
+      tooltip={tooltip}
       style={[
         styles.button,
         secondary && styles.secondaryButton,
@@ -127,15 +133,23 @@ export function PrimaryButton({
       ]}
     >
       <Text style={[styles.buttonText, secondary && styles.secondaryButtonText]}>{title}</Text>
-    </FeedbackPressable>
+    </NeumorphicButton>
   );
 }
 
-export function LinkButton({ title, onPress }: { title: string; onPress: () => void }) {
+export function LinkButton({
+  title,
+  onPress,
+  glowColor = '#10B981',
+}: {
+  title: string;
+  onPress: () => void;
+  glowColor?: string;
+}) {
   return (
-    <FeedbackPressable onPress={onPress} style={styles.linkButton}>
+    <NeumorphicButton glowColor={glowColor} onPress={onPress} style={styles.linkButton}>
       <Text style={styles.linkText}>{title}</Text>
-    </FeedbackPressable>
+    </NeumorphicButton>
   );
 }
 
@@ -164,25 +178,30 @@ const styles = StyleSheet.create({
   cloudSyncBanner: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: '#F5F0E6',
+    backgroundColor: colors.background,
+    borderColor: '#FFFFFF',
+    borderWidth: 1,
     borderRadius: 18,
     flexDirection: 'row',
     maxWidth: '100%',
     paddingHorizontal: 12,
     paddingVertical: 7,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '3px 3px 7px #C5CDD8, -3px -3px 7px #FFFFFF' }
+      : { elevation: 2 }),
   },
   cloudSyncError: {
-    backgroundColor: '#FFF2EE',
+    backgroundColor: '#FEE2E2',
   },
   statusDot: {
-    backgroundColor: '#D39330',
+    backgroundColor: '#F59E0B',
     borderRadius: 4,
     height: 7,
     marginRight: 7,
     width: 7,
   },
   errorDot: {
-    backgroundColor: '#B5473B',
+    backgroundColor: '#EF4444',
   },
   cloudSyncText: {
     color: colors.primary,
@@ -190,7 +209,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   cloudSyncErrorText: {
-    color: '#8A3026',
+    color: '#B91C1C',
   },
   header: {
     paddingHorizontal: 4,
@@ -216,17 +235,17 @@ const styles = StyleSheet.create({
   surface: {
     backgroundColor: colors.white,
     borderColor: colors.border,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     padding: 22,
-    shadowColor: '#2C3E3A',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 2,
+    shadowColor: '#C5CDD8',
+    shadowOffset: { width: 5, height: 5 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 3,
     ...(Platform.OS === 'web'
       ? {
-          boxShadow: '0 4px 18px rgba(44, 62, 58, 0.06)',
+          boxShadow: '7px 7px 15px #C5CDD8, -7px -7px 15px #FFFFFF',
         }
       : {}),
   },
@@ -244,44 +263,57 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   input: {
-    backgroundColor: '#FAFBFC',
-    borderColor: colors.border,
-    borderRadius: 10,
+    backgroundColor: colors.background,
+    borderColor: '#FFFFFF',
+    borderRadius: 12,
     borderWidth: 1,
     color: colors.ink,
     fontSize: 16,
     minHeight: 48,
     paddingHorizontal: 12,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: 'inset 4px 4px 8px #C5CDD8, inset -4px -4px 8px #FFFFFF' }
+      : {}),
   },
   button: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    borderRadius: 12,
+    backgroundColor: colors.background,
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     justifyContent: 'center',
     marginTop: 8,
     minHeight: 48,
     paddingHorizontal: 16,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '7px 7px 15px #C5CDD8, -7px -7px 15px #FFFFFF' }
+      : {}),
   },
   secondaryButton: {
-    backgroundColor: colors.cream,
-    borderColor: colors.border,
+    backgroundColor: colors.background,
+    borderColor: '#FFFFFF',
   },
   disabledButton: {
     opacity: 0.55,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.ink,
     fontSize: 15,
     fontWeight: '700',
   },
   secondaryButtonText: {
-    color: colors.primary,
+    color: colors.ink,
   },
   linkButton: {
     alignItems: 'center',
+    backgroundColor: colors.background,
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
     padding: 12,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '5px 5px 10px #C5CDD8, -5px -5px 10px #FFFFFF' }
+      : {}),
   },
   linkText: {
     color: colors.primary,

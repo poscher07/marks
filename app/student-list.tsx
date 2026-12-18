@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { Platform, View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
 import { router, useFocusEffect } from 'expo-router';
 import { PageFrame, PageHeader } from '../components/GradeUI';
-import { FeedbackPressable } from '../components/FeedbackPressable';
+import { NeumorphicButton } from '../components/NeumorphicButton';
 
 export default function StudentListScreen() {
   const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
@@ -44,12 +44,13 @@ export default function StudentListScreen() {
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={styles.testsTakenCount}>Tests: {item.tests.length}</Text>
-                  <FeedbackPressable
+                  <NeumorphicButton
+                    glowColor="#3B82F6"
                     style={styles.detailsButton}
                     onPress={() => viewStudentDetails(item.rollNumber)}
                   >
                     <Text style={styles.detailsText}>Details</Text>
-                  </FeedbackPressable>
+                  </NeumorphicButton>
                 </View>
               </View>
             )}
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   emptyText: {
-    color: '#64748b',
+    color: '#475569',
     fontSize: 16,
   },
   listContent: {
@@ -83,25 +84,33 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 8,
     minHeight: 68,
     paddingHorizontal: 12,
+    shadowColor: '#C5CDD8',
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    elevation: 2,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '5px 5px 10px #C5CDD8, -5px -5px 10px #FFFFFF' }
+      : {}),
   },
   rowLeft: {
     flex: 1,
     minWidth: 0,
   },
   rollNumber: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 13,
     fontWeight: '700',
   },
   studentName: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 14,
     marginTop: 3,
   },
@@ -111,22 +120,22 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   testsTakenCount: {
-    color: '#64748b',
+    color: '#475569',
     fontSize: 12,
     marginRight: 8,
   },
   detailsButton: {
     alignItems: 'center',
-    backgroundColor: '#2C3E3A',
-    borderColor: '#E2E8F0',
-    borderRadius: 8,
+    backgroundColor: '#E6EBF1',
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 38,
     minWidth: 64,
   },
   detailsText: {
-    color: '#FFFFFF',
+    color: '#3B82F6',
     fontSize: 12,
     fontWeight: '700',
   },

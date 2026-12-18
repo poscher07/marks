@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   sectionTitle: {
-    color: '#2C3E3A',
+    color: '#1E293B',
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 12,

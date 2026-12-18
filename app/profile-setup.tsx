@@ -115,6 +115,7 @@ export default function ProfileSetupScreen() {
             }
             onPress={saveAccount}
             disabled={cloudConnecting}
+            glowColor="#10B981"
           />
         </Surface>
       </ScrollView>
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     width: 76,
   },
   feedback: {
-    color: '#A43B3B',
+    color: '#B91C1C',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
