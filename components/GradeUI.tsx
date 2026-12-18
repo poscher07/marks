@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SpringMotionView } from './SpringMotionView';
 import { BottomTabs, DesktopNavigation } from './BottomTabs';
+import { GeminiGlowBorder } from './GeminiGlowBorder';
 import { useGradeStore } from '../store/useGradeStore';
 
 const colors = {
@@ -86,7 +87,11 @@ export function PageHeader({
 }
 
 export function Surface({ children }: PropsWithChildren) {
-  return <View style={styles.surface}>{children}</View>;
+  return (
+    <GeminiGlowBorder style={styles.surfaceFrame} contentStyle={styles.surface}>
+      {children}
+    </GeminiGlowBorder>
+  );
 }
 
 type TextFieldProps = TextInputProps & { label: string };
@@ -220,11 +225,7 @@ const styles = StyleSheet.create({
   },
   surface: {
     backgroundColor: colors.white,
-    borderColor: colors.border,
     borderRadius: 20,
-    borderWidth: 1,
-    marginHorizontal: 16,
-    marginBottom: 12,
     padding: 22,
     shadowColor: '#2C3E3A',
     shadowOffset: { width: 0, height: 3 },
@@ -236,6 +237,10 @@ const styles = StyleSheet.create({
           boxShadow: '0 4px 18px rgba(44, 62, 58, 0.06)',
         }
       : {}),
+  },
+  surfaceFrame: {
+    marginBottom: 12,
+    marginHorizontal: 16,
   },
   field: {
     marginBottom: 14,

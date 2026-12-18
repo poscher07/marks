@@ -10,6 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { GeminiGlowBorder } from './GeminiGlowBorder';
 
 type SpringMotionViewProps = PropsWithChildren<{
   accessibilityLabel?: PressableProps['accessibilityLabel'];
@@ -28,6 +29,54 @@ type SpringMotionViewProps = PropsWithChildren<{
 
 const useNativeDriver = Platform.OS !== 'web';
 
+function splitMotionStyle(style?: StyleProp<ViewStyle>) {
+  const flattened = StyleSheet.flatten(style) ?? {};
+  const contentStyle = { ...flattened };
+  const layoutStyle: ViewStyle = {
+    alignSelf: flattened.alignSelf,
+    flex: flattened.flex,
+    flexBasis: flattened.flexBasis,
+    flexGrow: flattened.flexGrow,
+    flexShrink: flattened.flexShrink,
+    height: flattened.height,
+    maxHeight: flattened.maxHeight,
+    maxWidth: flattened.maxWidth,
+    minHeight: flattened.minHeight,
+    minWidth: flattened.minWidth,
+    width: flattened.width,
+    margin: flattened.margin,
+    marginBottom: flattened.marginBottom,
+    marginEnd: flattened.marginEnd,
+    marginHorizontal: flattened.marginHorizontal,
+    marginLeft: flattened.marginLeft,
+    marginRight: flattened.marginRight,
+    marginStart: flattened.marginStart,
+    marginTop: flattened.marginTop,
+    marginVertical: flattened.marginVertical,
+  };
+  delete contentStyle.alignSelf;
+  delete contentStyle.flex;
+  delete contentStyle.flexBasis;
+  delete contentStyle.flexGrow;
+  delete contentStyle.flexShrink;
+  delete contentStyle.height;
+  delete contentStyle.maxHeight;
+  delete contentStyle.maxWidth;
+  delete contentStyle.width;
+  delete contentStyle.margin;
+  delete contentStyle.marginBottom;
+  delete contentStyle.marginEnd;
+  delete contentStyle.marginHorizontal;
+  delete contentStyle.marginLeft;
+  delete contentStyle.marginRight;
+  delete contentStyle.marginStart;
+  delete contentStyle.marginTop;
+  delete contentStyle.marginVertical;
+  delete contentStyle.borderColor;
+  delete contentStyle.borderWidth;
+  return { contentStyle, layoutStyle };
+}
+
 function springTo(value: Animated.Value, toValue: number) {
   return Animated.spring(value, {
     toValue,
@@ -45,8 +94,7 @@ export function SpringMotionView({
   animateOnMount = true,
   children,
   disabled = false,
-  glow = false,
-  hoverScale = 1.04,
+  hoverScale = 1.05,
   onPress,
   style,
   testID,
@@ -56,6 +104,8 @@ export function SpringMotionView({
   const [pressScale] = useState(() => new Animated.Value(1));
   const [hover] = useState(() => new Animated.Value(0));
   const [isHovered, setIsHovered] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
+  const { contentStyle, layoutStyle } = splitMotionStyle(style);
   const entranceScale = entrance.interpolate({
     inputRange: [0, 1],
     outputRange: [0.96, 1],
@@ -91,9 +141,11 @@ export function SpringMotionView({
   }, [animateOnFocus, animateOnMount, entrance]);
 
   const animatePressIn = useCallback(() => {
+    setIsPressed(true);
     if (!disabled) springTo(pressScale, isHovered ? 0.98 / hoverScale : 0.98).start();
   }, [disabled, hoverScale, isHovered, pressScale]);
   const animatePressOut = useCallback(() => {
+    setIsPressed(false);
     springTo(pressScale, 1).start();
   }, [pressScale]);
   const animateHover = useCallback((active: boolean) => {
@@ -103,24 +155,22 @@ export function SpringMotionView({
   }, [hover]);
 
   const content = (
-    <Animated.View
-      style={[
-        style,
-        glow && styles.glow,
-        isHovered && styles.hoverGlow,
-        {
-          opacity: entrance,
-          transform: [
-            { scale: entranceScale },
-            { scale: hoverScaleValue },
-            { scale: pressScale },
-            { translateY: hoverLift },
-          ],
-        },
-      ]}
+    <GeminiGlowBorder
+      active={onPress ? isHovered || isPressed : undefined}
+      style={onPress ? styles.fill : layoutStyle}
+      contentStyle={contentStyle}
+      animatedStyle={{
+        opacity: entrance,
+        transform: [
+          { scale: entranceScale },
+          { scale: hoverScaleValue },
+          { scale: pressScale },
+          { translateY: hoverLift },
+        ],
+      }}
     >
       {children}
-    </Animated.View>
+    </GeminiGlowBorder>
   );
 
   if (!onPress) return content;
@@ -131,6 +181,7 @@ export function SpringMotionView({
       accessibilityRole={accessibilityRole ?? 'button'}
       accessibilityState={accessibilityState}
       disabled={disabled}
+      style={layoutStyle}
       onPress={onPress}
       onPressIn={animatePressIn}
       onPressOut={animatePressOut}
@@ -158,21 +209,8 @@ export function SpringMotionView({
 }
 
 const styles = StyleSheet.create({
-  glow: {
-    borderColor: '#E2E8F0',
-    borderWidth: 1,
-  },
-  hoverGlow: {
-    elevation: 4,
-    shadowColor: '#2C3E3A',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.16,
-    shadowRadius: 12,
-    ...(Platform.OS === 'web'
-      ? {
-          boxShadow: '0 10px 24px rgba(44, 62, 58, 0.16)',
-        }
-      : {}),
+  fill: {
+    flex: 1,
   },
   tooltip: {
     alignSelf: 'center',

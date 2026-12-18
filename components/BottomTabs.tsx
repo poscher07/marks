@@ -64,7 +64,7 @@ export function DesktopNavigation() {
               onPress={() => router.replace(route)}
               style={[styles.desktopTab, selected && styles.desktopTabSelected]}
               animateOnMount={false}
-              hoverScale={1.04}
+              hoverScale={1.05}
             >
               <Icon size={16} color={selected ? '#2C3E3A' : '#64748B'} strokeWidth={2} />
               <Text style={[styles.desktopTabLabel, selected && styles.desktopTabLabelSelected]}>{label}</Text>
@@ -87,7 +87,7 @@ export function DesktopNavigation() {
           onPress={leaveTeacher}
           style={styles.iconButton}
           animateOnMount={false}
-          hoverScale={1.12}
+          hoverScale={1.05}
           tooltip="Switch teacher"
         >
           <UserRoundCog size={18} color="#2C3E3A" />
@@ -97,7 +97,7 @@ export function DesktopNavigation() {
           onPress={leaveTeacher}
           style={[styles.iconButton, styles.logoutButton]}
           animateOnMount={false}
-          hoverScale={1.12}
+          hoverScale={1.05}
           tooltip="Logout"
         >
           <LogOut size={18} color="#8A3026" />
@@ -121,7 +121,7 @@ export function BottomTabs() {
             onPress={() => router.replace(route)}
             style={[styles.mobileTab, selected && styles.mobileTabSelected]}
             animateOnMount={false}
-            hoverScale={1.08}
+            hoverScale={1.05}
           >
             <Icon size={19} color={selected ? '#2C3E3A' : '#64748B'} strokeWidth={2} />
             <Text style={[styles.mobileLabel, selected && styles.mobileLabelSelected]}>{label}</Text>

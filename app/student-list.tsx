@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
 import { router, useFocusEffect } from 'expo-router';
 import { PageFrame, PageHeader } from '../components/GradeUI';
+import { GeminiGlowBorder } from '../components/GeminiGlowBorder';
 import { SpringMotionView } from '../components/SpringMotionView';
 
 export default function StudentListScreen() {
@@ -37,7 +38,7 @@ export default function StudentListScreen() {
           <FlatList
             data={sortedStudents}
             renderItem={({ item }) => (
-              <View style={styles.row}>
+              <GeminiGlowBorder style={styles.rowFrame} contentStyle={styles.row}>
                 <View style={styles.rowLeft}>
                   <Text style={styles.rollNumber}>{item.rollNumber}</Text>
                   <Text style={styles.studentName} numberOfLines={1}>{item.name}</Text>
@@ -53,7 +54,7 @@ export default function StudentListScreen() {
                     <Text style={styles.detailsText}>Details</Text>
                   </SpringMotionView>
                 </View>
-              </View>
+              </GeminiGlowBorder>
             )}
             keyExtractor={(item) => item.rollNumber}
             contentContainerStyle={styles.listContent}
@@ -86,12 +87,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
     borderRadius: 12,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+  },
+  rowFrame: {
     marginBottom: 8,
     minHeight: 68,
-    paddingHorizontal: 12,
   },
   rowLeft: {
     flex: 1,

@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PageFrame } from '../../components/GradeUI';
+import { GeminiGlowBorder } from '../../components/GeminiGlowBorder';
 import { SpringMotionView } from '../../components/SpringMotionView';
 import { GradeCategory, Student, StudentTest } from '../../types/grade';
 import { getGradeCategory, getSubjectPercentage, getTestPercentage } from '../../utils/grades';
@@ -150,12 +151,16 @@ export default function StudentDetailScreen() {
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.muted}>Roll number: {student.rollNumber}</Text>
-            <View style={styles.card}>
+            <GeminiGlowBorder style={styles.cardFrame} contentStyle={styles.card}>
               <Text style={styles.cardTitle}>Overall progress</Text>
               <ProgressGraph student={student} />
-            </View>
+            </GeminiGlowBorder>
             {student.tests.map((test, index) => (
-              <View key={`${test.testNumber}-${index}`} style={styles.card}>
+              <GeminiGlowBorder
+                key={`${test.testNumber}-${index}`}
+                style={styles.cardFrame}
+                contentStyle={styles.card}
+              >
                 <View style={styles.testHeader}>
                   <Text style={styles.cardTitle}>Test {test.testNumber}</Text>
                   <Text style={styles.percentage}>{getTestPercentage(test).toFixed(1)}%</Text>
@@ -176,7 +181,7 @@ export default function StudentDetailScreen() {
                     </View>
                   );
                 })}
-              </View>
+              </GeminiGlowBorder>
             ))}
           </ScrollView>
         ) : (
@@ -245,11 +250,11 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
     borderRadius: 14,
-    borderWidth: 1,
-    marginTop: 14,
     padding: 14,
+  },
+  cardFrame: {
+    marginTop: 14,
   },
   cardTitle: {
     color: '#2C3E3A',

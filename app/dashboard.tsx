@@ -3,6 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChevronRight, LogOut, Pencil, UserPlus, UserRoundCog, UsersRound } from 'lucide-react-native';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
+import { GeminiGlowBorder } from '../components/GeminiGlowBorder';
 import { SpringMotionView } from '../components/SpringMotionView';
 import { useGradeStore } from '../store/useGradeStore';
 import { getGreeting } from '../utils/grades';
@@ -48,9 +49,9 @@ export default function DashboardScreen() {
             <Text style={styles.caption}>student records</Text>
           </Surface>
           {notice ? (
-            <View style={styles.successBanner}>
+            <GeminiGlowBorder style={styles.successBannerFrame} contentStyle={styles.successBanner}>
               <Text style={styles.successText}>{notice}</Text>
-            </View>
+            </GeminiGlowBorder>
           ) : null}
           <View style={[styles.actionsGrid, isDesktop && styles.actionsGridDesktop]}>
             {actions.map((action) => {
@@ -63,7 +64,7 @@ export default function DashboardScreen() {
                   style={[styles.action, isDesktop && styles.actionDesktop]}
                   glow
                   animateOnMount={false}
-                  hoverScale={1.04}
+                  hoverScale={1.05}
                 >
                   <View style={styles.actionIcon}>
                     <Icon size={21} color="#2C3E3A" strokeWidth={2} />
@@ -197,13 +198,12 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     backgroundColor: '#EDF7F0',
-    borderColor: '#C7E4D0',
     borderRadius: 10,
-    borderWidth: 1,
-    marginHorizontal: 0,
-    marginBottom: 10,
     padding: 12,
     alignItems: 'center',
+  },
+  successBannerFrame: {
+    marginBottom: 10,
   },
   successText: {
     color: '#2E7D4C',
