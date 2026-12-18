@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -106,10 +106,16 @@ function ProgressGraph({ student }: { student: Student }) {
 
 export default function StudentDetailScreen() {
   const { rollNumber } = useLocalSearchParams<{ rollNumber?: string }>();
+  const refreshTeacherStudents = useGradeStore((state) => state.refreshTeacherStudents);
+  const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
   const teacher = useGradeStore((state) =>
     state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
   );
   const student = teacher?.students.find((entry) => entry.rollNumber === rollNumber);
+
+  useEffect(() => {
+    if (currentTeacherId) void refreshTeacherStudents(currentTeacherId);
+  }, [currentTeacherId, refreshTeacherStudents]);
 
   const downloadPdf = async () => {
     if (!student || !teacher) return;

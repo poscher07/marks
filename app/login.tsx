@@ -17,7 +17,8 @@ function LoginForm({ notice }: { notice?: string }) {
   const [feedback, setFeedback] = useState('');
   const loginTeacher = useGradeStore((state) => state.loginTeacher);
   const hasHydrated = useGradeStore((state) => state.hasHydrated);
-  const isSyncing = useGradeStore((state) => state.cloudSyncStatus === 'syncing');
+  const cloudConnecting = useGradeStore((state) => state.cloudConnecting);
+  const cloudSyncError = useGradeStore((state) => state.cloudSyncError);
 
   const login = async () => {
     const id = teacherId.trim();
@@ -43,7 +44,7 @@ function LoginForm({ notice }: { notice?: string }) {
     }
     if (result === 'error') {
       setNotFound(false);
-      setFeedback('Could not reach the cloud service. It may be waking up; please try again.');
+      setFeedback(cloudSyncError ?? 'Could not reach the cloud service. It may be waking up; please try again.');
       return;
     }
 
@@ -95,9 +96,15 @@ function LoginForm({ notice }: { notice?: string }) {
             onPress={() => setShowPassword((visible) => !visible)}
           />
           <PrimaryButton
-            title={!hasHydrated ? 'Loading records...' : isSyncing ? 'Syncing with cloud...' : 'Login'}
+            title={
+              cloudConnecting
+                ? 'Connecting to cloud server (waking up, please wait)...'
+                : !hasHydrated
+                  ? 'Loading records...'
+                  : 'Login'
+            }
             onPress={login}
-            disabled={!hasHydrated || isSyncing}
+            disabled={!hasHydrated || cloudConnecting}
           />
           {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
           {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}

@@ -26,6 +26,7 @@ export default function UpdateStudentScreen() {
   );
   const addTest = useGradeStore((state) => state.addTest);
   const updateTest = useGradeStore((state) => state.updateTest);
+  const cloudConnecting = useGradeStore((state) => state.cloudConnecting);
   const [rollNumber, setRollNumber] = useState('');
   const [student, setStudent] = useState<Student | null>(null);
   const [testNumber, setTestNumber] = useState('');
@@ -63,7 +64,7 @@ export default function UpdateStudentScreen() {
     if (count > 0 && count <= 50) setSubjects((current) => resizeSubjects(current, count));
   };
 
-  const save = () => {
+  const save = async () => {
     if (!student || !testNumber.trim()) {
       Alert.alert('Required information', 'Look up a student and enter a test number.');
       return;
@@ -82,8 +83,8 @@ export default function UpdateStudentScreen() {
     }
     const test = { testNumber: testNumber.trim(), subjects };
     const saved = mode === 'add'
-      ? addTest(student.rollNumber, test)
-      : updateTest(student.rollNumber, test);
+      ? await addTest(student.rollNumber, test)
+      : await updateTest(student.rollNumber, test);
     if (!saved) {
       Alert.alert(
         mode === 'add' ? 'Duplicate test number' : 'Test not found',
@@ -159,7 +160,17 @@ export default function UpdateStudentScreen() {
                   />
                 ) : null}
                 <SubjectsEditor subjects={subjects} onChange={setSubjects} />
-                <PrimaryButton title={mode === 'add' ? 'Save new test' : 'Save updated marks'} onPress={save} />
+                <PrimaryButton
+                  title={
+                    cloudConnecting
+                      ? 'Connecting to cloud server (waking up, please wait)...'
+                      : mode === 'add'
+                        ? 'Save new test'
+                        : 'Save updated marks'
+                  }
+                  onPress={save}
+                  disabled={cloudConnecting}
+                />
               </Surface>
             </>
           ) : null}

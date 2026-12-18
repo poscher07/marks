@@ -26,6 +26,7 @@ export default function CreateStudentScreen() {
     state.teacherAccounts.find((account) => account.id === state.currentTeacherId),
   );
   const addStudent = useGradeStore((state) => state.addStudent);
+  const cloudConnecting = useGradeStore((state) => state.cloudConnecting);
   const [name, setName] = useState('');
   const [rollNumber, setRollNumber] = useState('');
   const [testNumber, setTestNumber] = useState('1');
@@ -39,7 +40,7 @@ export default function CreateStudentScreen() {
     if (count > 0 && count <= 50) setSubjects((current) => resizeSubjects(current, count));
   };
 
-  const save = () => {
+  const save = async () => {
     const cleanRoll = rollNumber.trim();
     if (!name.trim() || !cleanRoll || !testNumber.trim()) {
       Alert.alert('Required information', 'Enter the student name, roll number, and test number.');
@@ -58,7 +59,7 @@ export default function CreateStudentScreen() {
       Alert.alert('Invalid subjects', 'Enter a valid subject count and marks for every subject.');
       return;
     }
-    const added = addStudent({
+    const added = await addStudent({
       name: name.trim(),
       rollNumber: cleanRoll,
       tests: [{ testNumber: testNumber.trim(), subjects }],
@@ -73,7 +74,7 @@ export default function CreateStudentScreen() {
     setTestNumber('1');
     setSubjectCount('3');
     setSubjects(resizeSubjects([], 3));
-    // Navigate back to home/dashboard with a success notice
+    // Navigate back to home/dashboard with a success notice after cloud confirms
     router.replace({ pathname: '/dashboard', params: { notice: 'Student added successfully' } });
   };
 
@@ -104,7 +105,15 @@ export default function CreateStudentScreen() {
             keyboardType="number-pad"
           />
           <SubjectsEditor subjects={subjects} onChange={setSubjects} />
-          <PrimaryButton title="Save student record" onPress={save} />
+          <PrimaryButton
+            title={
+              cloudConnecting
+                ? 'Connecting to cloud server (waking up, please wait)...'
+                : 'Save student record'
+            }
+            onPress={save}
+            disabled={cloudConnecting}
+          />
         </Surface>
       </ScrollView>
       <BottomTabs />

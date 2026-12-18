@@ -16,7 +16,8 @@ export default function ProfileSetupScreen() {
   const [name, setName] = useState(legacyTeacher?.name ?? '');
   const [feedback, setFeedback] = useState('');
   const registerTeacher = useGradeStore((state) => state.registerTeacher);
-  const isSyncing = useGradeStore((state) => state.cloudSyncStatus === 'syncing');
+  const cloudConnecting = useGradeStore((state) => state.cloudConnecting);
+  const cloudSyncError = useGradeStore((state) => state.cloudSyncError);
 
   const saveAccount = async () => {
     const accountId = (legacyTeacher?.id ?? teacherId).trim();
@@ -35,8 +36,7 @@ export default function ProfileSetupScreen() {
       return;
     }
     if (result === 'error') {
-      const error = useGradeStore.getState().cloudSyncError;
-      setFeedback(error ?? 'Could not reach the cloud service. It may be waking up; please try again.');
+      setFeedback(cloudSyncError ?? 'Could not reach the cloud service. It may be waking up; please try again.');
       return;
     }
 
@@ -99,9 +99,15 @@ export default function ProfileSetupScreen() {
           />
           {feedback ? <Text style={styles.feedback} accessibilityLiveRegion="polite">{feedback}</Text> : null}
           <PrimaryButton
-            title={isSyncing ? 'Syncing with cloud...' : legacyTeacher ? 'Save Password' : 'Create Account'}
+            title={
+              cloudConnecting
+                ? 'Connecting to cloud server (waking up, please wait)...'
+                : legacyTeacher
+                  ? 'Save Password'
+                  : 'Create Account'
+            }
             onPress={saveAccount}
-            disabled={isSyncing}
+            disabled={cloudConnecting}
           />
         </Surface>
       </ScrollView>
