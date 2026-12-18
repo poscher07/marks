@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   rowTitle: {
-    color: '#3157d5',
+    color: '#2C3E3A',
     fontSize: 14,
     fontWeight: '700',
     marginBottom: 10,

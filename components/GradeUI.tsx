@@ -1,64 +1,92 @@
 import React, { PropsWithChildren } from 'react';
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   TextInputProps,
   View,
-  ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SpringMotionView } from './SpringMotionView';
+import { BottomTabs, DesktopNavigation } from './BottomTabs';
 import { useGradeStore } from '../store/useGradeStore';
 
 const colors = {
-  background: '#f5f7fb',
-  ink: '#172033',
-  muted: '#64748b',
-  primary: '#273A37',
-  cream: '#D5CBB8',
-  border: '#dce3ef',
-  white: '#ffffff',
+  background: '#F8FAFC',
+  ink: '#2C3E3A',
+  muted: '#64748B',
+  primary: '#2C3E3A',
+  cream: '#F5F0E6',
+  border: '#E2E8F0',
+  white: '#FFFFFF',
 };
 
-export function PageFrame({ children }: PropsWithChildren) {
+export function PageFrame({ children, variant = 'app' }: PropsWithChildren<{ variant?: 'app' | 'auth' }>) {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <CloudSyncBanner />
-      <SpringMotionView style={styles.pageContent} animateOnMount={false} animateOnFocus>
+      {variant === 'app' && isDesktop ? <DesktopNavigation /> : null}
+      <CloudSyncBanner visible={!isDesktop || variant === 'auth'} />
+      <View
+        style={[
+          styles.pageContent,
+          isDesktop && styles.desktopPageContent,
+          variant === 'auth' && styles.authPageContent,
+        ]}
+      >
         {children}
-      </SpringMotionView>
+      </View>
+      {variant === 'app' && !isDesktop ? <BottomTabs /> : null}
     </SafeAreaView>
   );
 }
 
-function CloudSyncBanner() {
+function CloudSyncBanner({ visible }: { visible: boolean }) {
   const status = useGradeStore((state) => state.cloudSyncStatus);
   const message = useGradeStore((state) => state.cloudSyncError);
   const syncMessage = useGradeStore((state) => state.syncStatusMessage);
-  if (status === 'idle' && !syncMessage) return null;
+  if (!visible || (status === 'idle' && !syncMessage)) return null;
 
   return (
-    <Text
-      accessibilityLiveRegion="polite"
-      style={[styles.cloudSyncBanner, status === 'error' && styles.cloudSyncError]}
-    >
-      {status === 'syncing' ? 'Syncing with cloud...' : syncMessage ?? message ?? 'Cloud sync is unavailable. Your records are safe locally.'}
-    </Text>
-  );
-}
-
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
-  return (
-    <View style={styles.header}>
-      <Text style={styles.title}>{title}</Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+    <View style={styles.statusRow}>
+      <View
+        accessibilityLiveRegion="polite"
+        style={[styles.cloudSyncBanner, status === 'error' && styles.cloudSyncError]}
+      >
+        <View style={[styles.statusDot, status === 'error' && styles.errorDot]} />
+        <Text style={[styles.cloudSyncText, status === 'error' && styles.cloudSyncErrorText]} numberOfLines={1}>
+          {status === 'syncing'
+            ? 'Syncing with cloud...'
+            : syncMessage ?? message ?? 'Cloud sync is unavailable. Your records are safe locally.'}
+        </Text>
+      </View>
     </View>
   );
 }
 
-export function Surface({ children, style }: PropsWithChildren & { style?: ViewStyle }) {
-  return <View style={[styles.surface, style]}>{children}</View>;
+export function PageHeader({
+  title,
+  subtitle,
+  centered = false,
+}: {
+  title: string;
+  subtitle?: string;
+  centered?: boolean;
+}) {
+  return (
+    <View style={[styles.header, centered && styles.centeredHeader]}>
+      <Text style={[styles.title, centered && styles.centeredText]}>{title}</Text>
+      {subtitle ? <Text style={[styles.subtitle, centered && styles.centeredText]}>{subtitle}</Text> : null}
+    </View>
+  );
+}
+
+export function Surface({ children }: PropsWithChildren) {
+  return <View style={styles.surface}>{children}</View>;
 }
 
 type TextFieldProps = TextInputProps & { label: string };
@@ -82,11 +110,13 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   secondary = false,
+  tooltip,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   secondary?: boolean;
+  tooltip?: string;
 }) {
   return (
     <SpringMotionView
@@ -99,6 +129,7 @@ export function PrimaryButton({
       ]}
       glow
       animateOnMount={false}
+      tooltip={tooltip}
     >
       <Text style={[styles.buttonText, secondary && styles.secondaryButtonText]}>{title}</Text>
     </SpringMotionView>
@@ -120,23 +151,62 @@ const styles = StyleSheet.create({
   },
   pageContent: {
     flex: 1,
+    width: '100%',
+  },
+  desktopPageContent: {
+    alignSelf: 'center',
+    maxWidth: 1000,
+  },
+  authPageContent: {
+    alignSelf: 'center',
+    maxWidth: 460,
+  },
+  statusRow: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingTop: 8,
   },
   cloudSyncBanner: {
-    backgroundColor: '#f3eee3',
-    color: colors.primary,
-    fontSize: 13,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    textAlign: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: '#F5F0E6',
+    borderRadius: 18,
+    flexDirection: 'row',
+    maxWidth: '100%',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
   cloudSyncError: {
-    backgroundColor: '#fff2ee',
-    color: '#8a3026',
+    backgroundColor: '#FFF2EE',
+  },
+  statusDot: {
+    backgroundColor: '#D39330',
+    borderRadius: 4,
+    height: 7,
+    marginRight: 7,
+    width: 7,
+  },
+  errorDot: {
+    backgroundColor: '#B5473B',
+  },
+  cloudSyncText: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  cloudSyncErrorText: {
+    color: '#8A3026',
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 4,
+    paddingTop: 2,
     paddingBottom: 18,
+  },
+  centeredHeader: {
+    alignItems: 'center',
+  },
+  centeredText: {
+    textAlign: 'center',
   },
   title: {
     color: colors.ink,
@@ -151,11 +221,21 @@ const styles = StyleSheet.create({
   surface: {
     backgroundColor: colors.white,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     marginHorizontal: 16,
     marginBottom: 12,
-    padding: 16,
+    padding: 22,
+    shadowColor: '#2C3E3A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
+    ...(Platform.OS === 'web'
+      ? {
+          boxShadow: '0 4px 18px rgba(44, 62, 58, 0.06)',
+        }
+      : {}),
   },
   field: {
     marginBottom: 14,
@@ -167,7 +247,7 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   input: {
-    backgroundColor: colors.white,
+    backgroundColor: '#FAFBFC',
     borderColor: colors.border,
     borderRadius: 10,
     borderWidth: 1,
@@ -179,8 +259,8 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderColor: colors.cream,
-    borderRadius: 11,
+    borderColor: colors.primary,
+    borderRadius: 12,
     borderWidth: 1,
     justifyContent: 'center',
     marginTop: 8,
@@ -188,13 +268,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   secondaryButton: {
-    backgroundColor: '#F3EEE3',
+    backgroundColor: colors.cream,
+    borderColor: colors.border,
   },
   disabledButton: {
     opacity: 0.55,
   },
   buttonText: {
-    color: '#F8F3E9',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
   },

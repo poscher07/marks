@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
-import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
 import { resizeSubjects, SubjectsEditor } from '../components/SubjectsEditor';
 import { Subject } from '../types/grade';
@@ -116,7 +115,6 @@ export default function CreateStudentScreen() {
           />
         </Surface>
       </ScrollView>
-      <BottomTabs />
     </PageFrame>
   );
 }
@@ -126,7 +124,7 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   sectionTitle: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 12,

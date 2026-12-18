@@ -68,16 +68,16 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <PageFrame>
+    <PageFrame variant="auth">
       <ScrollView contentContainerStyle={styles.content}>
-        <Image
-          accessibilityLabel="GradeScope logo"
-          source={require('../assets/gradescope-logo.png')}
-          resizeMode="contain"
-          style={styles.logo}
-        />
-        <PageHeader title="GradeScope" subtitle="Student progress, made clear." />
         <Surface>
+          <Image
+            accessibilityLabel="GradeScope logo"
+            source={require('../assets/gradescope-logo.png')}
+            resizeMode="contain"
+            style={styles.logo}
+          />
+          <PageHeader title="GradeScope" subtitle="Student progress, made clear." centered />
           <Text style={styles.heading}>Choose your platform</Text>
           <Text style={styles.description}>
             Your records stay on this device and work offline.
@@ -103,36 +103,37 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingBottom: 24,
+    paddingVertical: 24,
+    width: '100%',
   },
   logo: {
     alignSelf: 'center',
-    height: 112,
-    marginBottom: 4,
-    width: 112,
+    height: 90,
+    marginBottom: 8,
+    width: 90,
   },
   heading: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 18,
     fontWeight: '700',
   },
   description: {
-    color: '#64748b',
+    color: '#64748B',
     fontSize: 14,
     lineHeight: 21,
     marginTop: 8,
     marginBottom: 14,
   },
   errorBanner: {
-    backgroundColor: '#fff2ee',
-    borderColor: '#ef9f97',
+    backgroundColor: '#FFF2EE',
+    borderColor: '#E8B4AA',
     borderRadius: 10,
     borderWidth: 1,
     marginTop: 12,
     padding: 12,
   },
   errorText: {
-    color: '#8a3026',
+    color: '#8A3026',
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',

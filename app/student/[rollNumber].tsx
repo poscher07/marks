@@ -83,14 +83,14 @@ function ProgressGraph({ student }: { student: Student }) {
         <Path d={`M ${padding} ${height / 2} H ${width - padding}`} stroke="#e2e8f0" strokeWidth={1} />
         <Path d={`M ${padding} ${height - padding} H ${width - padding}`} stroke="#e2e8f0" strokeWidth={1} />
         {percentages.length > 1 ? (
-          <Polyline points={points} fill="none" stroke="#3157d5" strokeWidth={3} />
+          <Polyline points={points} fill="none" stroke="#2C3E3A" strokeWidth={3} />
         ) : null}
         {percentages.map((percentage, index) => {
           const x = percentages.length === 1
             ? width / 2
             : padding + (index * (width - padding * 2)) / (percentages.length - 1);
           const y = height - padding - (percentage / 100) * (height - padding * 2);
-          return <Circle key={`${student.tests[index].testNumber}-${index}`} cx={x} cy={y} r={5} fill="#3157d5" />;
+          return <Circle key={`${student.tests[index].testNumber}-${index}`} cx={x} cy={y} r={5} fill="#2C3E3A" />;
         })}
       </Svg>
       <View style={styles.graphLabels}>
@@ -208,13 +208,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   backText: {
-    color: '#273A37',
+    color: '#2C3E3A',
     fontSize: 14,
     fontWeight: '700',
   },
   downloadButton: {
-    backgroundColor: '#273A37',
-    borderColor: '#D5CBB8',
+    backgroundColor: '#2C3E3A',
+    borderColor: '#E2E8F0',
     borderRadius: 9,
     borderWidth: 1,
     justifyContent: 'center',
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   downloadText: {
-    color: '#F8F3E9',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -234,25 +234,25 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   name: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 25,
     fontWeight: '700',
   },
   muted: {
-    color: '#64748b',
+    color: '#64748B',
     fontSize: 13,
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#ffffff',
-    borderColor: '#dce3ef',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
     borderRadius: 14,
     borderWidth: 1,
     marginTop: 14,
     padding: 14,
   },
   cardTitle: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   percentage: {
-    color: '#3157d5',
+    color: '#2C3E3A',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subjectName: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 14,
     fontWeight: '600',
   },

@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
 import { router, useFocusEffect } from 'expo-router';
-import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader } from '../components/GradeUI';
 import { SpringMotionView } from '../components/SpringMotionView';
 
@@ -60,7 +59,6 @@ export default function StudentListScreen() {
             contentContainerStyle={styles.listContent}
           />
         )}
-        <BottomTabs />
       </View>
     </PageFrame>
   );
@@ -87,8 +85,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#dce3ef',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
     borderRadius: 12,
     borderWidth: 1,
     marginBottom: 8,
@@ -100,12 +98,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   rollNumber: {
-    color: '#3157d5',
+    color: '#2C3E3A',
     fontSize: 13,
     fontWeight: '700',
   },
   studentName: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 14,
     marginTop: 3,
   },
@@ -121,8 +119,8 @@ const styles = StyleSheet.create({
   },
   detailsButton: {
     alignItems: 'center',
-    backgroundColor: '#273A37',
-    borderColor: '#D5CBB8',
+    backgroundColor: '#2C3E3A',
+    borderColor: '#E2E8F0',
     borderRadius: 8,
     borderWidth: 1,
     justifyContent: 'center',
@@ -130,7 +128,7 @@ const styles = StyleSheet.create({
     minWidth: 64,
   },
   detailsText: {
-    color: '#F8F3E9',
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700',
   },

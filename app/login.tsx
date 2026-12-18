@@ -54,16 +54,16 @@ function LoginForm({ notice }: { notice?: string }) {
   };
 
   return (
-    <PageFrame>
+    <PageFrame variant="auth">
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Image
-          accessibilityLabel="GradeScope logo"
-          source={require('../assets/gradescope-logo.png')}
-          resizeMode="contain"
-          style={styles.logo}
-        />
-        <PageHeader title="Teacher Login" subtitle="Enter your Teacher ID and Password to continue." />
         <Surface>
+          <Image
+            accessibilityLabel="GradeScope logo"
+            source={require('../assets/gradescope-logo.png')}
+            resizeMode="contain"
+            style={styles.logo}
+          />
+          <PageHeader title="Teacher Login" subtitle="Enter your Teacher ID and Password to continue." centered />
           <TextField
             label="Teacher ID"
             value={teacherId}
@@ -105,6 +105,7 @@ function LoginForm({ notice }: { notice?: string }) {
             }
             onPress={login}
             disabled={!hasHydrated || cloudConnecting}
+            tooltip="Login to GradeScope"
           />
           {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
           {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}
@@ -131,16 +132,17 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingBottom: 24,
+    paddingVertical: 24,
+    width: '100%',
   },
   logo: {
     alignSelf: 'center',
-    height: 96,
-    marginBottom: 4,
-    width: 96,
+    height: 76,
+    marginBottom: 8,
+    width: 76,
   },
   message: {
-    color: '#a43b3b',
+    color: '#A43B3B',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 14,

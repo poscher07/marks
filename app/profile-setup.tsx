@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinkButton, PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
 import { useGradeStore } from '../store/useGradeStore';
@@ -46,16 +46,23 @@ export default function ProfileSetupScreen() {
   };
 
   return (
-    <PageFrame>
+    <PageFrame variant="auth">
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <PageHeader
-          title={legacyTeacher ? 'Set your password' : 'Create New Teacher ID'}
-          subtitle={legacyTeacher ? 'Keep using your saved student records.' : 'Register a teacher account.'}
-        />
         <Surface>
+          <Image
+            accessibilityLabel="GradeScope logo"
+            source={require('../assets/gradescope-logo.png')}
+            resizeMode="contain"
+            style={styles.logo}
+          />
+          <PageHeader
+            title={legacyTeacher ? 'Set your password' : 'Create New Teacher ID'}
+            subtitle={legacyTeacher ? 'Keep using your saved student records.' : 'Register a teacher account.'}
+            centered
+          />
           {legacyTeacher ? (
             <TextField label="Teacher ID" value={legacyTeacher.id} editable={false} />
           ) : (
@@ -116,8 +123,20 @@ export default function ProfileSetupScreen() {
 }
 
 const styles = StyleSheet.create({
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: 24,
+    width: '100%',
+  },
+  logo: {
+    alignSelf: 'center',
+    height: 76,
+    marginBottom: 8,
+    width: 76,
+  },
   feedback: {
-    color: '#a43b3b',
+    color: '#A43B3B',
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,

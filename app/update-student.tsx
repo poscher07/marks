@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
 import { SpringMotionView } from '../components/SpringMotionView';
 import { resizeSubjects, SubjectsEditor } from '../components/SubjectsEditor';
@@ -175,7 +174,6 @@ export default function UpdateStudentScreen() {
             </>
           ) : null}
         </ScrollView>
-        <BottomTabs />
       </View>
     </PageFrame>
   );
@@ -189,16 +187,16 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   studentName: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 19,
     fontWeight: '700',
   },
   rollLabel: {
-    color: '#64748b',
+    color: '#64748B',
     marginTop: 4,
   },
   sectionTitle: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 15,
     fontWeight: '700',
     marginTop: 16,
@@ -210,20 +208,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   testChip: {
-    backgroundColor: '#eef2f8',
+    backgroundColor: '#F5F0E6',
     borderRadius: 18,
     paddingHorizontal: 13,
     paddingVertical: 9,
   },
   selectedChip: {
-    backgroundColor: '#3157d5',
+    backgroundColor: '#2C3E3A',
   },
   testChipText: {
-    color: '#172033',
+    color: '#2C3E3A',
     fontSize: 13,
     fontWeight: '600',
   },
   selectedText: {
-    color: '#ffffff',
+    color: '#FFFFFF',
   },
 });
