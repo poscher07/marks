@@ -144,6 +144,22 @@ function isFallbackWorthyError(error: unknown): boolean {
   return true; // Network errors, timeouts, etc. are fallback-worthy
 }
 
+function isLocalhost(): boolean {
+  return typeof window !== 'undefined' && window.location.hostname === 'localhost';
+}
+
+function isNetworkError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('failed to fetch')
+    || message.includes('network')
+    || message.includes('fetch')
+    || message.includes('connection')
+    || message.includes('cors')
+  );
+}
+
 async function requestJson(
   path: string,
   init: RequestInit,
@@ -151,40 +167,49 @@ async function requestJson(
 ): Promise<Record<string, unknown>> {
   const primaryUrl = `${API_BASE_URL}${path}`;
   const fallbackUrl = `${API_FALLBACK_URL}${path}`;
-
-  const urls = [primaryUrl];
-  if (API_BASE_URL !== API_FALLBACK_URL && !API_BASE_URL.includes('localhost')) {
-    urls.push(fallbackUrl);
-  }
+  const localhostFallback =
+    isLocalhost()
+    && API_BASE_URL !== API_FALLBACK_URL
+    && !API_BASE_URL.includes('localhost');
 
   let lastError: unknown = null;
 
-  for (const url of urls) {
-    for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
-      try {
-        const { payload } = await tryFetch(url, init, timeoutMs);
-        return payload;
-      } catch (error) {
-        lastError = error;
-        console.error(
-          `[GradeScope API] Error on ${url} (attempt ${attempt + 1}/${
-            API_RETRY_COUNT + 1
-          }):`,
-          error instanceof Error ? error.message : String(error),
-        );
+  // Try primary URL first (Render cloud)
+  for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
+    try {
+      const { payload } = await tryFetch(primaryUrl, init, timeoutMs);
+      return payload;
+    } catch (error) {
+      lastError = error;
+      console.warn(
+        `[GradeScope API] Error on ${primaryUrl} (attempt ${attempt + 1}/${
+          API_RETRY_COUNT + 1
+        }):`,
+        error instanceof Error ? error.message : String(error),
+      );
 
-        if (error instanceof ApiTimeoutError) {
-          throw error;
-        }
-        if (error instanceof ApiRequestError && error.status === 401) {
-          throw error;
-        }
-        if (attempt < API_RETRY_COUNT && isRetryableRequestError(error)) {
-          await sleep(RETRY_DELAY_MS);
-          continue;
-        }
-        break; // Move to next URL
+      if (error instanceof ApiTimeoutError) throw error;
+      if (error instanceof ApiRequestError && error.status === 401) throw error;
+      if (attempt < API_RETRY_COUNT && isRetryableRequestError(error)) {
+        await sleep(RETRY_DELAY_MS);
+        continue;
       }
+      break; // Stop retrying primary, consider fallback
+    }
+  }
+
+  // Smart localhost fallback: only when running on localhost and primary failed with a network error
+  if (localhostFallback && isNetworkError(lastError)) {
+    console.warn(`[GradeScope API] Falling back to local backend at ${fallbackUrl}`);
+    try {
+      const { payload } = await tryFetch(fallbackUrl, init, timeoutMs);
+      return payload;
+    } catch (error) {
+      lastError = error;
+      console.warn(
+        `[GradeScope API] Error on ${fallbackUrl}:`,
+        error instanceof Error ? error.message : String(error),
+      );
     }
   }
 
