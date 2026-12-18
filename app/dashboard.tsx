@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomTabs } from '../components/BottomTabs';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
@@ -21,6 +21,7 @@ export default function DashboardScreen() {
   const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
   const refreshTeacherStudents = useGradeStore((state) => state.refreshTeacherStudents);
   const setCurrentTeacher = useGradeStore((state) => state.setCurrentTeacher);
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
 
   useFocusEffect(
     useCallback(() => {
@@ -44,6 +45,11 @@ export default function DashboardScreen() {
             <Text style={styles.count}>{teacher?.students.length ?? 0}</Text>
             <Text style={styles.caption}>student records</Text>
           </Surface>
+          {notice ? (
+            <Surface style={styles.successBanner}>
+              <Text style={styles.successText}>{notice}</Text>
+            </Surface>
+          ) : null}
           {actions.map((action) => (
             <SpringMotionView
               key={action.route}
@@ -66,6 +72,16 @@ export default function DashboardScreen() {
             animateOnMount={false}
           >
             <Text style={styles.signOutText}>Switch teacher</Text>
+          </SpringMotionView>
+          <SpringMotionView
+            onPress={() => {
+              setCurrentTeacher(null);
+              router.replace('/login');
+            }}
+            style={[styles.signOut, styles.logout]}
+            animateOnMount={false}
+          >
+            <Text style={[styles.signOutText, styles.logoutText]}>Logout</Text>
           </SpringMotionView>
         </ScrollView>
         <BottomTabs />
@@ -118,5 +134,29 @@ const styles = StyleSheet.create({
     color: '#273A37',
     fontSize: 14,
     fontWeight: '600',
+  },
+  logout: {
+    marginTop: 4,
+  },
+  logoutText: {
+    color: '#a43b3b',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  successBanner: {
+    backgroundColor: '#e7f4ea',
+    borderColor: '#2e7d4c',
+    borderRadius: 10,
+    borderWidth: 1,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 12,
+    alignItems: 'center',
+  },
+  successText: {
+    color: '#2e7d4c',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 });

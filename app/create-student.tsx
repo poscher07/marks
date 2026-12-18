@@ -67,8 +67,14 @@ export default function CreateStudentScreen() {
       Alert.alert('Duplicate roll number', duplicateRollMessage);
       return;
     }
-    Alert.alert('Student saved', 'The student record has been created.');
-    router.replace('/student-list');
+    // Reset form fields immediately
+    setName('');
+    setRollNumber('');
+    setTestNumber('1');
+    setSubjectCount('3');
+    setSubjects(resizeSubjects([], 3));
+    // Navigate back to home/dashboard with a success notice
+    router.replace({ pathname: '/dashboard', params: { notice: 'Student added successfully' } });
   };
 
   return (

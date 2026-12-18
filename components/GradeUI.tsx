@@ -5,6 +5,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SpringMotionView } from './SpringMotionView';
@@ -34,14 +35,15 @@ export function PageFrame({ children }: PropsWithChildren) {
 function CloudSyncBanner() {
   const status = useGradeStore((state) => state.cloudSyncStatus);
   const message = useGradeStore((state) => state.cloudSyncError);
-  if (status === 'idle') return null;
+  const syncMessage = useGradeStore((state) => state.syncStatusMessage);
+  if (status === 'idle' && !syncMessage) return null;
 
   return (
     <Text
       accessibilityLiveRegion="polite"
       style={[styles.cloudSyncBanner, status === 'error' && styles.cloudSyncError]}
     >
-      {status === 'syncing' ? 'Syncing with cloud...' : message ?? 'Cloud sync is unavailable. Your records are safe locally.'}
+      {status === 'syncing' ? 'Syncing with cloud...' : syncMessage ?? message ?? 'Cloud sync is unavailable. Your records are safe locally.'}
     </Text>
   );
 }
@@ -55,8 +57,8 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
   );
 }
 
-export function Surface({ children }: PropsWithChildren) {
-  return <View style={styles.surface}>{children}</View>;
+export function Surface({ children, style }: PropsWithChildren & { style?: ViewStyle }) {
+  return <View style={[styles.surface, style]}>{children}</View>;
 }
 
 type TextFieldProps = TextInputProps & { label: string };

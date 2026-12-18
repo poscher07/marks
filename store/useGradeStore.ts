@@ -10,6 +10,8 @@ type RegistrationResult = 'success' | 'taken' | 'error';
 
 const API_TIMEOUT_MS = 45_000;
 const API_RETRY_COUNT = 1;
+const SYNC_DEBOUNCE_MS = 300;
+const SYNC_TIMEOUT_MS = 8000;
 
 type GradeState = {
   teacherAccounts: TeacherAccount[];
@@ -19,7 +21,9 @@ type GradeState = {
   hasHydrated: boolean;
   cloudSyncStatus: CloudSyncStatus;
   cloudSyncError: string | null;
+  syncStatusMessage: string | null;
   localRevision: number;
+  lastSyncRevision: number;
   setHasHydrated: (value: boolean) => void;
   resetCloudSyncState: () => void;
   setSelectedPlatform: (platform: PlatformChoice) => void;
@@ -87,6 +91,7 @@ function isStudentArray(value: unknown): value is Student[] {
 async function requestJson(
   path: string,
   init: RequestInit,
+  timeoutMs: number = API_TIMEOUT_MS,
 ): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
     const controller = new AbortController();
@@ -94,7 +99,7 @@ async function requestJson(
     const timeoutId = setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, API_TIMEOUT_MS);
+    }, timeoutMs);
 
     try {
       const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -182,6 +187,7 @@ export const useGradeStore = create<GradeState>()(
   persist(
     (set, get) => {
       const pendingTasks = new Map<string, Promise<void>>();
+      let syncDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
       const enqueueTeacherTask = (teacherKey: string, task: () => Promise<void>) => {
         const previous = pendingTasks.get(teacherKey) ?? Promise.resolve();
@@ -203,54 +209,73 @@ export const useGradeStore = create<GradeState>()(
 
       const pushLatestStudents = (teacherId: string) => {
         const teacherKey = normalizeTeacherId(teacherId);
-        return enqueueTeacherTask(teacherKey, async () => {
-          const snapshot = get();
-          const teacher = snapshot.teacherAccounts.find(
-            (account) => normalizeTeacherId(account.id) === teacherKey,
-          );
-          const token = snapshot.authToken;
-          if (!teacher || !token || normalizeTeacherId(snapshot.currentTeacherId ?? '') !== teacherKey) return;
 
-          const revision = snapshot.localRevision;
-          set({ cloudSyncStatus: 'syncing', cloudSyncError: null });
-          try {
-            const result = await requestJson(
-              `/api/students/${encodeURIComponent(teacherKey)}/sync`,
-              {
-                method: 'POST',
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ students: teacher.students }),
-              },
+        // Debounce rapid consecutive sync calls
+        if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          syncDebounceTimer = null;
+          void enqueueTeacherTask(teacherKey, async () => {
+            const snapshot = get();
+            const teacher = snapshot.teacherAccounts.find(
+              (account) => normalizeTeacherId(account.id) === teacherKey,
             );
-            if (result.ok !== true || !isStudentArray(result.students)) {
-              throw new Error('Cloud returned invalid student records.');
-            }
-            const cloudStudents = result.students;
-            set((state) => {
-              if (
-                state.authToken !== token
-                || normalizeTeacherId(state.currentTeacherId ?? '') !== teacherKey
-                || state.localRevision !== revision
-              ) {
-                return {};
+            const token = snapshot.authToken;
+            if (!teacher || !token || normalizeTeacherId(snapshot.currentTeacherId ?? '') !== teacherKey) return;
+
+            // Skip redundant sync if local state is already in sync with cloud
+            if (snapshot.localRevision === snapshot.lastSyncRevision) return;
+
+            const revision = snapshot.localRevision;
+            set({ cloudSyncStatus: 'syncing', cloudSyncError: null, syncStatusMessage: null });
+            try {
+              const result = await requestJson(
+                `/api/students/${encodeURIComponent(teacherKey)}/sync`,
+                {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ students: teacher.students }),
+                },
+                SYNC_TIMEOUT_MS,
+              );
+              if (result.ok !== true || !isStudentArray(result.students)) {
+                throw new Error('Cloud returned invalid student records.');
               }
-              return {
-                teacherAccounts: replaceTeacherStudents(state.teacherAccounts, teacherKey, cloudStudents),
-                cloudSyncStatus: 'idle',
-                cloudSyncError: null,
-              };
-            });
-          } catch (error) {
-            set((state) => (
-              state.authToken === token && normalizeTeacherId(state.currentTeacherId ?? '') === teacherKey
-                ? { cloudSyncStatus: 'error', cloudSyncError: getCloudError(error) }
-                : {}
-            ));
-          }
-        });
+              const cloudStudents = result.students;
+              set((state) => {
+                if (
+                  state.authToken !== token
+                  || normalizeTeacherId(state.currentTeacherId ?? '') !== teacherKey
+                  || state.localRevision !== revision
+                ) {
+                  return {};
+                }
+                return {
+                  teacherAccounts: replaceTeacherStudents(state.teacherAccounts, teacherKey, cloudStudents),
+                  lastSyncRevision: state.localRevision,
+                  cloudSyncStatus: 'idle',
+                  cloudSyncError: null,
+                  syncStatusMessage: 'Synced',
+                };
+              });
+              // Clear the "Synced" banner after a few seconds
+              setTimeout(() => {
+                set((state) => {
+                  if (state.syncStatusMessage === 'Synced') return { syncStatusMessage: null };
+                  return {};
+                });
+              }, 3000);
+            } catch (error) {
+              set((state) => (
+                state.authToken === token && normalizeTeacherId(state.currentTeacherId ?? '') === teacherKey
+                  ? { cloudSyncStatus: 'error', cloudSyncError: getCloudError(error), syncStatusMessage: null }
+                  : {}
+              ));
+            }
+          });
+        }, SYNC_DEBOUNCE_MS);
       };
 
       const initialState = {
@@ -261,7 +286,9 @@ export const useGradeStore = create<GradeState>()(
         hasHydrated: false,
         cloudSyncStatus: 'idle' as CloudSyncStatus,
         cloudSyncError: null as string | null,
+        syncStatusMessage: null as string | null,
         localRevision: 0,
+        lastSyncRevision: 0,
       };
 
       return {
