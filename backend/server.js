@@ -9,6 +9,7 @@ const { promisify } = require('node:util');
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+const DATABASE_CONNECT_TIMEOUT_MS = 5000;
 
 function normalizeTeacherId(value) {
   return value.trim().toLowerCase();
@@ -140,7 +141,10 @@ class JsonFileDatabase {
 
 class PostgresDatabase {
   constructor(connectionString) {
-    this.pool = new Pool({ connectionString });
+    this.pool = new Pool({
+      connectionString,
+      connectionTimeoutMillis: DATABASE_CONNECT_TIMEOUT_MS,
+    });
   }
 
   async initialize() {
@@ -209,7 +213,10 @@ class PostgresDatabase {
 class MongoDatabase {
   constructor(connectionString) {
     this.connectionString = connectionString;
-    this.client = new MongoClient(connectionString);
+    this.client = new MongoClient(connectionString, {
+      connectTimeoutMS: DATABASE_CONNECT_TIMEOUT_MS,
+      serverSelectionTimeoutMS: DATABASE_CONNECT_TIMEOUT_MS,
+    });
   }
 
   async initialize() {
@@ -254,31 +261,91 @@ class MongoDatabase {
   }
 }
 
+class DatabaseUnavailableError extends Error {
+  constructor(cause) {
+    super('The GradeScope database is unavailable.', { cause });
+    this.name = 'DatabaseUnavailableError';
+    this.status = 503;
+  }
+}
+
+class UnavailableDatabase {
+  constructor(cause) {
+    this.cause = cause;
+  }
+
+  async getTeacher() {
+    throw new DatabaseUnavailableError(this.cause);
+  }
+
+  async createTeacher() {
+    throw new DatabaseUnavailableError(this.cause);
+  }
+
+  async updateStudents() {
+    throw new DatabaseUnavailableError(this.cause);
+  }
+
+  async close() {}
+}
+
+function describeInitializationError(error) {
+  const name = error instanceof Error ? error.name : 'UnknownError';
+  const code = isRecord(error) && typeof error.code === 'string' ? error.code : null;
+  return code ? `${name} (${code})` : name;
+}
+
+async function initializeJsonFallback(filePath) {
+  if (process.env.RENDER) {
+    console.warn('Using local JSON storage on Render; its filesystem is ephemeral. Configure DATABASE_URL for durable storage.');
+  }
+
+  const database = new JsonFileDatabase(filePath);
+  try {
+    await database.initialize();
+    return database;
+  } catch (error) {
+    console.error(
+      `Could not initialize local JSON storage (${describeInitializationError(error)}); data routes will return 503.`,
+    );
+    return new UnavailableDatabase(error);
+  }
+}
+
 async function initializeDatabase() {
   const databaseUrl = process.env.DATABASE_URL?.trim();
+  const filePath = process.env.GRADESCOPE_DATA_FILE
+    || path.join(__dirname, 'data', 'gradescope-db.json');
+
+  if (!databaseUrl) return initializeJsonFallback(filePath);
+
   let database;
-
-  if (!databaseUrl) {
-    const filePath = process.env.GRADESCOPE_DATA_FILE
-      || path.join(__dirname, 'data', 'gradescope-db.json');
-    database = new JsonFileDatabase(filePath);
-    await database.initialize();
-    if (process.env.RENDER) {
-      console.warn('DATABASE_URL is unset; JSON fallback storage on Render Free is ephemeral.');
+  try {
+    if (/^postgres(?:ql)?:\/\//i.test(databaseUrl)) {
+      database = new PostgresDatabase(databaseUrl);
+    } else if (/^mongodb(?:\+srv)?:\/\//i.test(databaseUrl)) {
+      database = new MongoDatabase(databaseUrl);
+    } else {
+      throw new Error('DATABASE_URL must use a postgres://, postgresql://, mongodb://, or mongodb+srv:// URL.');
     }
+
+    await database.initialize();
     return database;
+  } catch (error) {
+    console.error(
+      `Could not initialize the configured database (${describeInitializationError(error)}); attempting local JSON fallback.`,
+    );
+    if (database) {
+      try {
+        await database.close();
+      } catch (closeError) {
+        console.error(
+          `Could not close the failed database client (${describeInitializationError(closeError)}).`,
+        );
+      }
+    }
+    return initializeJsonFallback(filePath);
   }
-
-  if (/^postgres(?:ql)?:\/\//i.test(databaseUrl)) {
-    database = new PostgresDatabase(databaseUrl);
-  } else if (/^mongodb(?:\+srv)?:\/\//i.test(databaseUrl)) {
-    database = new MongoDatabase(databaseUrl);
-  } else {
-    throw new Error('DATABASE_URL must use a postgres://, postgresql://, mongodb://, or mongodb+srv:// URL.');
-  }
-
-  await database.initialize();
-  return database;
 }
 
 async function hashPassword(password) {
@@ -335,8 +402,6 @@ function createApp(database, secret = crypto.randomBytes(32).toString('hex')) {
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
-  app.use(express.json({ limit: '25mb' }));
-
   app.get('/', (request, response) => {
     response.status(200).json({ status: 'ok' });
   });
@@ -344,6 +409,8 @@ function createApp(database, secret = crypto.randomBytes(32).toString('hex')) {
   app.get('/health', (request, response) => {
     response.status(200).json({ status: 'ok' });
   });
+
+  app.use(express.json({ limit: '25mb' }));
 
   app.post('/api/auth/register', async (request, response) => {
     const { teacherId, password, teacherName } = request.body ?? {};
@@ -446,7 +513,9 @@ function createApp(database, secret = crypto.randomBytes(32).toString('hex')) {
     const status = Number.isInteger(error.status) && error.status >= 400 ? error.status : 500;
     if (status >= 500) console.error('GradeScope API request failed:', error);
     return response.status(status).json({
-      error: status >= 500 ? 'Internal server error' : error.message,
+      error: error instanceof DatabaseUnavailableError
+        ? error.message
+        : status >= 500 ? 'Internal server error' : error.message,
     });
   });
 
@@ -461,9 +530,9 @@ async function startServer() {
 
   const database = await initializeDatabase();
   const app = createApp(database, secret);
-  const port = Number(process.env.PORT) || 3000;
-  const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`GradeScope API listening on port ${port}`);
+  const PORT = Number(process.env.PORT) || 3000;
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`GradeScope API listening on port ${PORT}`);
   });
 
   const shutdown = () => {

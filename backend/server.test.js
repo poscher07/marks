@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { JsonFileDatabase, createApp } = require('./server');
+const { JsonFileDatabase, createApp, initializeDatabase } = require('./server');
 
 test('registers teachers securely and merges authenticated student syncs', async (context) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'gradescope-api-'));
@@ -22,6 +22,12 @@ test('registers teachers securely and merges authenticated student syncs', async
 
   const address = server.address();
   const baseUrl = `http://127.0.0.1:${address.port}`;
+  for (const route of ['/', '/health']) {
+    const health = await fetch(`${baseUrl}${route}`);
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { status: 'ok' });
+  }
+
   const post = (route, body, token) => fetch(`${baseUrl}${route}`, {
     method: 'POST',
     headers: {
@@ -113,4 +119,82 @@ test('registers teachers securely and merges authenticated student syncs', async
   assert.deepEqual(Object.keys(stored.teachers), ['teacher.one']);
   assert.equal(stored.teachers['teacher.one'].password, undefined);
   assert.equal(typeof stored.teachers['teacher.one'].passwordHash, 'string');
+});
+
+test('uses JSON storage and serves health endpoints when the configured database is unavailable', async (context) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'gradescope-api-fallback-'));
+  const databasePath = path.join(directory, 'gradescope-db.json');
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousDataFile = process.env.GRADESCOPE_DATA_FILE;
+  let database;
+  let server;
+
+  process.env.DATABASE_URL = 'postgresql://127.0.0.1:1/gradescope';
+  process.env.GRADESCOPE_DATA_FILE = databasePath;
+  context.after(async () => {
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+      });
+    }
+    if (database) await database.close();
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+    if (previousDataFile === undefined) delete process.env.GRADESCOPE_DATA_FILE;
+    else process.env.GRADESCOPE_DATA_FILE = previousDataFile;
+    await fs.rm(directory, { recursive: true, force: true });
+  });
+
+  database = await initializeDatabase();
+  assert.ok(database instanceof JsonFileDatabase);
+  server = createApp(database).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+  const health = await fetch(`${baseUrl}/health`);
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { status: 'ok' });
+});
+
+test('keeps health available and returns 503 when neither configured nor JSON storage initializes', async (context) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'gradescope-api-unavailable-'));
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousDataFile = process.env.GRADESCOPE_DATA_FILE;
+  let database;
+  let server;
+
+  delete process.env.DATABASE_URL;
+  process.env.GRADESCOPE_DATA_FILE = directory;
+  context.after(async () => {
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+      });
+    }
+    if (database) await database.close();
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+    if (previousDataFile === undefined) delete process.env.GRADESCOPE_DATA_FILE;
+    else process.env.GRADESCOPE_DATA_FILE = previousDataFile;
+    await fs.rm(directory, { recursive: true, force: true });
+  });
+
+  database = await initializeDatabase();
+  server = createApp(database).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+  const health = await fetch(`${baseUrl}/health`);
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { status: 'ok' });
+
+  const login = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ teacherId: 'teacher', password: 'password' }),
+  });
+  assert.equal(login.status, 503);
+  assert.deepEqual(await login.json(), { error: 'The GradeScope database is unavailable.' });
 });
