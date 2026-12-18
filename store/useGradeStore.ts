@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { PlatformChoice, Student, StudentTest, TeacherAccount } from '../types/grade';
-import { API_BASE_URL } from '../utils/config';
+import { API_BASE_URL, API_FALLBACK_URL } from '../utils/config';
 
 type CloudSyncStatus = 'idle' | 'syncing' | 'error';
 type LoginResult = 'success' | 'not-found' | 'incorrect-password' | 'error';
@@ -94,70 +94,130 @@ function isStudentArray(value: unknown): value is Student[] {
   );
 }
 
+async function tryFetch(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<{ response: Response; payload: Record<string, unknown> }> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    const text = await response.text();
+    let payload: unknown;
+
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      throw new Error(`The cloud service at ${url} returned an invalid response.`);
+    }
+
+    if (!isRecord(payload)) {
+      throw new Error(`The cloud service at ${url} returned an invalid response.`);
+    }
+    if (!response.ok) {
+      throw new ApiRequestError(
+        response.status,
+        typeof payload.error === 'string' ? payload.error : `Cloud request to ${url} failed.`,
+      );
+    }
+    return { response, payload };
+  } catch (error) {
+    if (timedOut) {
+      throw new ApiTimeoutError();
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function isFallbackWorthyError(error: unknown): boolean {
+  if (error instanceof ApiRequestError) {
+    return error.status === 404 || error.status >= 500;
+  }
+  return true; // Network errors, timeouts, etc. are fallback-worthy
+}
+
 async function requestJson(
   path: string,
   init: RequestInit,
   timeoutMs: number = API_TIMEOUT_MS,
 ): Promise<Record<string, unknown>> {
-  for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
-    const controller = new AbortController();
-    let timedOut = false;
-    const timeoutId = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, timeoutMs);
+  const primaryUrl = `${API_BASE_URL}${path}`;
+  const fallbackUrl = `${API_FALLBACK_URL}${path}`;
 
-    try {
-      const response = await fetch(`${API_BASE_URL}${path}`, {
-        ...init,
-        signal: controller.signal,
-      });
-      const text = await response.text();
-      let payload: unknown;
+  const urls = [primaryUrl];
+  if (API_BASE_URL !== API_FALLBACK_URL && !API_BASE_URL.includes('localhost')) {
+    urls.push(fallbackUrl);
+  }
 
+  let lastError: unknown = null;
+
+  for (const url of urls) {
+    for (let attempt = 0; attempt <= API_RETRY_COUNT; attempt += 1) {
       try {
-        payload = JSON.parse(text);
-      } catch {
-        throw new Error('The cloud service is starting up or returned an invalid response. Please try again.');
-      }
-
-      if (!isRecord(payload)) {
-        throw new Error('The cloud service returned an invalid response. Please try again.');
-      }
-      if (!response.ok) {
-        throw new ApiRequestError(
-          response.status,
-          typeof payload.error === 'string' ? payload.error : 'Cloud request failed.',
+        const { payload } = await tryFetch(url, init, timeoutMs);
+        return payload;
+      } catch (error) {
+        lastError = error;
+        console.error(
+          `[GradeScope API] Error on ${url} (attempt ${attempt + 1}/${
+            API_RETRY_COUNT + 1
+          }):`,
+          error instanceof Error ? error.message : String(error),
         );
+
+        if (error instanceof ApiTimeoutError) {
+          throw error;
+        }
+        if (error instanceof ApiRequestError && error.status === 401) {
+          throw error;
+        }
+        if (attempt < API_RETRY_COUNT && isRetryableRequestError(error)) {
+          await sleep(RETRY_DELAY_MS);
+          continue;
+        }
+        break; // Move to next URL
       }
-      return payload;
-    } catch (error) {
-      if (attempt < API_RETRY_COUNT && isRetryableRequestError(error)) {
-        await sleep(RETRY_DELAY_MS);
-        continue;
-      }
-      if (timedOut) {
-        throw new ApiTimeoutError();
-      }
-      throw error;
-    } finally {
-      clearTimeout(timeoutId);
     }
   }
 
-  throw new Error('The cloud request could not be completed.');
+  if (lastError instanceof ApiTimeoutError) throw lastError;
+  if (lastError instanceof ApiRequestError) throw lastError;
+  throw new Error(
+    `Could not reach the cloud service at ${primaryUrl}. Last error: ${
+      lastError instanceof Error ? lastError.message : String(lastError)
+    }`,
+  );
 }
 
 function getCloudError(error: unknown): string {
   if (error instanceof ApiTimeoutError) {
-    return 'Connecting to cloud server (waking up, please wait)...';
+    return 'Server is waking up. Please wait a moment and try again.';
   }
   if (error instanceof ApiRequestError) {
     if (error.status === 401) return 'Your cloud session expired. Log in again to sync your records.';
-    if (error.status >= 500) return 'Cloud sync is temporarily unavailable. Your local records are safe.';
+    if (error.status === 404) return 'Cloud service endpoint not found (404). The server may be suspended.';
+    if (error.status >= 500) return `Cloud server error (${error.status}). It may be waking up; please wait...`;
     return error.message;
   }
-  return 'Could not reach the cloud service. It may be waking up; your local records are safe.';
+  if (error instanceof Error) {
+    const message = error.message.toLowerCase();
+    if (message.includes('cors') || message.includes('cross-origin')) {
+      return 'CORS error connecting to the cloud service. Please check your network.';
+    }
+    if (message.includes('network') || message.includes('fetch') || message.includes('connection')) {
+      return 'Network error connecting to the cloud service. Check your internet connection.';
+    }
+    return error.message;
+  }
+  return 'Could not reach the cloud service. Your local records are safe.';
 }
 
 function mergeStudents(existing: Student[], incoming: Student[]): Student[] {

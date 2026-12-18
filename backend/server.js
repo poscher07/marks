@@ -328,11 +328,21 @@ function readSessionToken(token, secret) {
 
 function createApp(database, secret = crypto.randomBytes(32).toString('hex')) {
   const app = express();
-  app.use(cors({ origin: '*' }));
+  app.use(
+    cors({
+      origin: '*',
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    }),
+  );
   app.use(express.json({ limit: '25mb' }));
 
+  app.get('/', (request, response) => {
+    response.status(200).json({ status: 'ok' });
+  });
+
   app.get('/health', (request, response) => {
-    response.json({ status: 'ok' });
+    response.status(200).json({ status: 'ok' });
   });
 
   app.post('/api/auth/register', async (request, response) => {
