@@ -105,7 +105,6 @@ function LoginForm({ notice }: { notice?: string }) {
             }
             onPress={login}
             disabled={!hasHydrated || cloudConnecting}
-            tooltip="Login to GradeScope"
           />
           {notice ? <Text style={styles.successMessage} accessibilityLiveRegion="polite">{notice}</Text> : null}
           {feedback ? <Text style={styles.message} accessibilityLiveRegion="polite">{feedback}</Text> : null}

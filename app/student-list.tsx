@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { useGradeStore } from '../store/useGradeStore';
 import { router, useFocusEffect } from 'expo-router';
 import { PageFrame, PageHeader } from '../components/GradeUI';
-import { GeminiGlowBorder } from '../components/GeminiGlowBorder';
-import { SpringMotionView } from '../components/SpringMotionView';
+import { FeedbackPressable } from '../components/FeedbackPressable';
 
 export default function StudentListScreen() {
   const currentTeacherId = useGradeStore((state) => state.currentTeacherId);
@@ -38,23 +37,21 @@ export default function StudentListScreen() {
           <FlatList
             data={sortedStudents}
             renderItem={({ item }) => (
-              <GeminiGlowBorder style={styles.rowFrame} contentStyle={styles.row}>
+              <View style={styles.row}>
                 <View style={styles.rowLeft}>
                   <Text style={styles.rollNumber}>{item.rollNumber}</Text>
                   <Text style={styles.studentName} numberOfLines={1}>{item.name}</Text>
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={styles.testsTakenCount}>Tests: {item.tests.length}</Text>
-                  <SpringMotionView
+                  <FeedbackPressable
                     style={styles.detailsButton}
                     onPress={() => viewStudentDetails(item.rollNumber)}
-                    glow
-                    animateOnMount={false}
                   >
                     <Text style={styles.detailsText}>Details</Text>
-                  </SpringMotionView>
+                  </FeedbackPressable>
                 </View>
-              </GeminiGlowBorder>
+              </View>
             )}
             keyExtractor={(item) => item.rollNumber}
             contentContainerStyle={styles.listContent}
@@ -87,12 +84,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
     borderRadius: 12,
-    paddingHorizontal: 12,
-  },
-  rowFrame: {
+    borderWidth: 1,
     marginBottom: 8,
     minHeight: 68,
+    paddingHorizontal: 12,
   },
   rowLeft: {
     flex: 1,

@@ -3,8 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChevronRight, LogOut, Pencil, UserPlus, UserRoundCog, UsersRound } from 'lucide-react-native';
 import { PageFrame, PageHeader, Surface } from '../components/GradeUI';
-import { GeminiGlowBorder } from '../components/GeminiGlowBorder';
-import { SpringMotionView } from '../components/SpringMotionView';
+import { FeedbackPressable } from '../components/FeedbackPressable';
 import { useGradeStore } from '../store/useGradeStore';
 import { getGreeting } from '../utils/grades';
 
@@ -49,22 +48,19 @@ export default function DashboardScreen() {
             <Text style={styles.caption}>student records</Text>
           </Surface>
           {notice ? (
-            <GeminiGlowBorder style={styles.successBannerFrame} contentStyle={styles.successBanner}>
+            <View style={styles.successBanner}>
               <Text style={styles.successText}>{notice}</Text>
-            </GeminiGlowBorder>
+            </View>
           ) : null}
           <View style={[styles.actionsGrid, isDesktop && styles.actionsGridDesktop]}>
             {actions.map((action) => {
               const Icon = action.icon;
               return (
-                <SpringMotionView
+                <FeedbackPressable
                   accessibilityLabel={action.title}
                   key={action.route}
                   onPress={() => router.push(action.route)}
                   style={[styles.action, isDesktop && styles.actionDesktop]}
-                  glow
-                  animateOnMount={false}
-                  hoverScale={1.05}
                 >
                   <View style={styles.actionIcon}>
                     <Icon size={21} color="#2C3E3A" strokeWidth={2} />
@@ -74,34 +70,32 @@ export default function DashboardScreen() {
                     <Text style={styles.actionDetail}>{action.detail}</Text>
                   </View>
                   <ChevronRight size={19} color="#64748B" />
-                </SpringMotionView>
+                </FeedbackPressable>
               );
             })}
           </View>
           {!isDesktop ? (
             <View style={styles.mobileAccountActions}>
-              <SpringMotionView
+              <FeedbackPressable
                 onPress={() => {
                   setCurrentTeacher(null);
                   router.replace('/login');
                 }}
                 style={styles.accountAction}
-                animateOnMount={false}
               >
                 <UserRoundCog size={17} color="#2C3E3A" />
                 <Text style={styles.signOutText}>Switch teacher</Text>
-              </SpringMotionView>
-              <SpringMotionView
+              </FeedbackPressable>
+              <FeedbackPressable
                 onPress={() => {
                   setCurrentTeacher(null);
                   router.replace('/login');
                 }}
                 style={styles.accountAction}
-                animateOnMount={false}
               >
                 <LogOut size={17} color="#8A3026" />
                 <Text style={styles.logoutText}>Logout</Text>
-              </SpringMotionView>
+              </FeedbackPressable>
             </View>
           ) : null}
         </ScrollView>
@@ -198,12 +192,12 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     backgroundColor: '#EDF7F0',
+    borderColor: '#E2E8F0',
     borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 10,
     padding: 12,
     alignItems: 'center',
-  },
-  successBannerFrame: {
-    marginBottom: 10,
   },
   successText: {
     color: '#2E7D4C',

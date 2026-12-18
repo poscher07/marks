@@ -9,9 +9,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SpringMotionView } from './SpringMotionView';
+import { FeedbackPressable } from './FeedbackPressable';
 import { BottomTabs, DesktopNavigation } from './BottomTabs';
-import { GeminiGlowBorder } from './GeminiGlowBorder';
 import { useGradeStore } from '../store/useGradeStore';
 
 const colors = {
@@ -87,11 +86,7 @@ export function PageHeader({
 }
 
 export function Surface({ children }: PropsWithChildren) {
-  return (
-    <GeminiGlowBorder style={styles.surfaceFrame} contentStyle={styles.surface}>
-      {children}
-    </GeminiGlowBorder>
-  );
+  return <View style={[styles.surfaceFrame, styles.surface]}>{children}</View>;
 }
 
 type TextFieldProps = TextInputProps & { label: string };
@@ -115,16 +110,14 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   secondary = false,
-  tooltip,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   secondary?: boolean;
-  tooltip?: string;
 }) {
   return (
-    <SpringMotionView
+    <FeedbackPressable
       disabled={disabled}
       onPress={onPress}
       style={[
@@ -132,20 +125,17 @@ export function PrimaryButton({
         secondary && styles.secondaryButton,
         disabled && styles.disabledButton,
       ]}
-      glow
-      animateOnMount={false}
-      tooltip={tooltip}
     >
       <Text style={[styles.buttonText, secondary && styles.secondaryButtonText]}>{title}</Text>
-    </SpringMotionView>
+    </FeedbackPressable>
   );
 }
 
 export function LinkButton({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <SpringMotionView onPress={onPress} style={styles.linkButton} animateOnMount={false}>
+    <FeedbackPressable onPress={onPress} style={styles.linkButton}>
       <Text style={styles.linkText}>{title}</Text>
-    </SpringMotionView>
+    </FeedbackPressable>
   );
 }
 
@@ -225,7 +215,9 @@ const styles = StyleSheet.create({
   },
   surface: {
     backgroundColor: colors.white,
+    borderColor: colors.border,
     borderRadius: 20,
+    borderWidth: 1,
     padding: 22,
     shadowColor: '#2C3E3A',
     shadowOffset: { width: 0, height: 3 },

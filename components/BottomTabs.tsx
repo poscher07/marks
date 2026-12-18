@@ -9,7 +9,7 @@ import {
   UserRoundCog,
   UsersRound,
 } from 'lucide-react-native';
-import { SpringMotionView } from './SpringMotionView';
+import { FeedbackPressable } from './FeedbackPressable';
 import { useGradeStore } from '../store/useGradeStore';
 
 const tabs = [
@@ -58,17 +58,15 @@ export function DesktopNavigation() {
         {tabs.map(({ label, route, icon: Icon }) => {
           const selected = pathname === route || (route === '/dashboard' && pathname === '/');
           return (
-            <SpringMotionView
+            <FeedbackPressable
               accessibilityState={{ selected }}
               key={route}
               onPress={() => router.replace(route)}
               style={[styles.desktopTab, selected && styles.desktopTabSelected]}
-              animateOnMount={false}
-              hoverScale={1.05}
             >
               <Icon size={16} color={selected ? '#2C3E3A' : '#64748B'} strokeWidth={2} />
               <Text style={[styles.desktopTabLabel, selected && styles.desktopTabLabelSelected]}>{label}</Text>
-            </SpringMotionView>
+            </FeedbackPressable>
           );
         })}
       </View>
@@ -82,26 +80,20 @@ export function DesktopNavigation() {
             {statusLabel}
           </Text>
         </View>
-        <SpringMotionView
+        <FeedbackPressable
           accessibilityLabel="Switch teacher"
           onPress={leaveTeacher}
           style={styles.iconButton}
-          animateOnMount={false}
-          hoverScale={1.05}
-          tooltip="Switch teacher"
         >
           <UserRoundCog size={18} color="#2C3E3A" />
-        </SpringMotionView>
-        <SpringMotionView
+        </FeedbackPressable>
+        <FeedbackPressable
           accessibilityLabel="Logout"
           onPress={leaveTeacher}
           style={[styles.iconButton, styles.logoutButton]}
-          animateOnMount={false}
-          hoverScale={1.05}
-          tooltip="Logout"
         >
           <LogOut size={18} color="#8A3026" />
-        </SpringMotionView>
+        </FeedbackPressable>
       </View>
     </View>
   );
@@ -114,18 +106,16 @@ export function BottomTabs() {
       {tabs.map(({ label, route, icon: Icon }) => {
         const selected = pathname === route || (route === '/dashboard' && pathname === '/');
         return (
-          <SpringMotionView
+          <FeedbackPressable
             accessibilityLabel={label}
             accessibilityState={{ selected }}
             key={route}
             onPress={() => router.replace(route)}
             style={[styles.mobileTab, selected && styles.mobileTabSelected]}
-            animateOnMount={false}
-            hoverScale={1.05}
           >
             <Icon size={19} color={selected ? '#2C3E3A' : '#64748B'} strokeWidth={2} />
             <Text style={[styles.mobileLabel, selected && styles.mobileLabelSelected]}>{label}</Text>
-          </SpringMotionView>
+          </FeedbackPressable>
         );
       })}
     </View>

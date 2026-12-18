@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PageFrame, PageHeader, PrimaryButton, Surface, TextField } from '../components/GradeUI';
-import { SpringMotionView } from '../components/SpringMotionView';
+import { FeedbackPressable } from '../components/FeedbackPressable';
 import { resizeSubjects, SubjectsEditor } from '../components/SubjectsEditor';
 import { Student, StudentTest, Subject } from '../types/grade';
 import { useGradeStore } from '../store/useGradeStore';
@@ -127,17 +127,15 @@ export default function UpdateStudentScreen() {
                 <Text style={styles.sectionTitle}>Choose a test to update</Text>
                 <View style={styles.testList}>
                   {student.tests.map((test) => (
-                    <SpringMotionView
+                    <FeedbackPressable
                       key={test.testNumber}
                       onPress={() => selectTest(test)}
                       style={[styles.testChip, mode === 'update' && testNumber === test.testNumber && styles.selectedChip]}
-                      glow={mode === 'update' && testNumber === test.testNumber}
-                      animateOnMount={false}
                     >
                       <Text style={[styles.testChipText, mode === 'update' && testNumber === test.testNumber && styles.selectedText]}>
                         Test {test.testNumber}
                       </Text>
-                    </SpringMotionView>
+                    </FeedbackPressable>
                   ))}
                 </View>
                 <PrimaryButton title="Add a new test" onPress={beginNewTest} secondary />

@@ -3,8 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PageFrame } from '../../components/GradeUI';
-import { GeminiGlowBorder } from '../../components/GeminiGlowBorder';
-import { SpringMotionView } from '../../components/SpringMotionView';
+import { FeedbackPressable } from '../../components/FeedbackPressable';
 import { GradeCategory, Student, StudentTest } from '../../types/grade';
 import { getGradeCategory, getSubjectPercentage, getTestPercentage } from '../../utils/grades';
 import { generateStudentPdf } from '../../utils/generateStudentPdf';
@@ -134,33 +133,27 @@ export default function StudentDetailScreen() {
     <PageFrame>
       <View style={styles.page}>
         <View style={styles.topBar}>
-          <SpringMotionView onPress={() => router.back()} style={styles.backButton} animateOnMount={false}>
+          <FeedbackPressable onPress={() => router.back()} style={styles.backButton}>
             <Text style={styles.backText}>Back</Text>
-          </SpringMotionView>
-          <SpringMotionView
+          </FeedbackPressable>
+          <FeedbackPressable
             disabled={!student}
             onPress={downloadPdf}
             style={[styles.downloadButton, !student && styles.disabled]}
-            glow
-            animateOnMount={false}
           >
             <Text style={styles.downloadText}>Download PDF</Text>
-          </SpringMotionView>
+          </FeedbackPressable>
         </View>
         {student ? (
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.muted}>Roll number: {student.rollNumber}</Text>
-            <GeminiGlowBorder style={styles.cardFrame} contentStyle={styles.card}>
+            <View style={styles.card}>
               <Text style={styles.cardTitle}>Overall progress</Text>
               <ProgressGraph student={student} />
-            </GeminiGlowBorder>
+            </View>
             {student.tests.map((test, index) => (
-              <GeminiGlowBorder
-                key={`${test.testNumber}-${index}`}
-                style={styles.cardFrame}
-                contentStyle={styles.card}
-              >
+              <View key={`${test.testNumber}-${index}`} style={styles.card}>
                 <View style={styles.testHeader}>
                   <Text style={styles.cardTitle}>Test {test.testNumber}</Text>
                   <Text style={styles.percentage}>{getTestPercentage(test).toFixed(1)}%</Text>
@@ -181,7 +174,7 @@ export default function StudentDetailScreen() {
                     </View>
                   );
                 })}
-              </GeminiGlowBorder>
+              </View>
             ))}
           </ScrollView>
         ) : (
@@ -250,11 +243,16 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
     borderRadius: 14,
-    padding: 14,
-  },
-  cardFrame: {
+    borderWidth: 1,
     marginTop: 14,
+    padding: 14,
+    shadowColor: '#2C3E3A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
   cardTitle: {
     color: '#2C3E3A',
