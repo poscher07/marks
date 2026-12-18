@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { Platform } from 'react-native';
 import { PlatformChoice, Student, StudentTest, TeacherAccount } from '../types/grade';
 import { API_BASE_URL, API_FALLBACK_URL } from '../utils/config';
 
@@ -145,7 +146,10 @@ function isFallbackWorthyError(error: unknown): boolean {
 }
 
 function isLocalhost(): boolean {
-  return typeof window !== 'undefined' && window.location.hostname === 'localhost';
+  return Platform.OS === 'web'
+    && typeof window !== 'undefined'
+    && typeof window.location !== 'undefined'
+    && window.location.hostname === 'localhost';
 }
 
 function isNetworkError(error: unknown): boolean {
